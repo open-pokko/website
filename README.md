@@ -10,9 +10,11 @@ Plain HTML, CSS and a little JavaScript: no build step. Open `index.html`, or se
 python3 -m http.server 8000
 ```
 
-English is in the page; French lives in `main.js`. GitHub Pages publishes `main` as is.
+The demo scenes, the hatchery and the terminal are animated in `main.js`. GitHub Pages publishes `main` as is.
 
-The Pok avatars in `assets/pok/` are drawn with Open-Pokko's own avatar code (`web/lib/avatar.ts`). Geist and Geist Mono are by Vercel, under the SIL Open Font License (`assets/fonts/OFL.txt`).
+The Pok avatars (`poks.js`) are drawn with Open-Pokko's own avatar code (`web/lib/avatar.ts`). Geist and Geist Mono are by Vercel, under the SIL Open Font License (`assets/fonts/OFL.txt`).
+
+Service logos from [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT), as in the app; each belongs to its owner.
 
 ## License
 

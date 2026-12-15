@@ -3,149 +3,247 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Open-Pokko · A little crew of AI agents, on your own server</title>
-<meta name="description" content="Poks are AI agents you host yourself. They chat, remember, use your tools and ask before acting. Free and open source.">
+<title>Open-Pokko · Your own crew of AI agents</title>
+<meta name="description" content="Poks are AI agents you host yourself. They chat, remember, use your tools, work on a computer of their own, and ask before acting. Free and open source.">
 <meta name="theme-color" content="#0B0B0D">
-<meta property="og:title" content="Open-Pokko">
-<meta property="og:description" content="A little crew of AI agents, on your own server. Free and open source.">
+<meta property="og:title" content="Open-Pokko · Your own crew of AI agents">
+<meta property="og:description" content="AI agents you host yourself. They chat, remember, use your tools and ask before acting. Free and open source.">
 <meta property="og:image" content="https://open-pokko.github.io/website/assets/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<script type="module" src="main.js"></script>
 </head>
 <body>
 
-<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="nav">
-  <a class="wordmark" href="#top" aria-label="Open-Pokko"><img src="assets/logo.svg" alt="" width="22" height="22"><span><span class="dim">open-</span>pokko</span></a>
+  <a class="wordmark" href="#top" aria-label="Open-Pokko home"><span class="pok" data-pok="pip"></span><span><span class="dim">open-</span>pokko</span></a>
   <nav aria-label="Main">
-    <a href="#features" data-i18n="nav.features">Features</a>
-    <a href="#family" data-i18n="nav.family">The family</a>
-    <a href="#start" data-i18n="nav.start">Get started</a>
-    <a href="https://github.com/open-pokko/open-pokko/tree/main/docs" data-i18n="nav.docs">Docs</a>
+    <a href="#features">Features</a>
+    <a href="#hatch">Hatch</a>
+    <a href="#family">Family</a>
+    <a href="https://github.com/open-pokko/open-pokko/tree/main/docs">Docs</a>
   </nav>
   <div class="nav-end">
-    <button class="lang" type="button" aria-label="Français / English"><span data-lang="en">EN</span><span data-lang="fr">FR</span></button>
-    <a class="pill pill-ghost" href="https://github.com/open-pokko/open-pokko"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    <a class="pill pill-ghost sm" href="https://github.com/open-pokko/open-pokko"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Star on GitHub</a>
+    <a class="pill pill-solid sm" href="#start">Get started</a>
   </div>
 </header>
 
 <main id="main">
 
+<!-- Ouverture : la bande flotte autour du titre. -->
 <section class="hero" id="top">
-  <div class="crew" aria-hidden="true">
-    <img src="assets/pok/mochi.svg" alt="" style="--d:0s">
-    <img src="assets/pok/zuzu.svg" alt="" style="--d:.4s">
-    <img src="assets/pok/pip.svg" alt="" class="lead" style="--d:.8s">
-    <img src="assets/pok/bip.svg" alt="" style="--d:1.2s">
-    <img src="assets/pok/tora.svg" alt="" style="--d:1.6s">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="floaters" aria-hidden="true">
+    <span class="pok f1" data-pok="mochi"></span>
+    <span class="pok f2" data-pok="zuzu"></span>
+    <span class="pok f3" data-pok="tora"></span>
+    <span class="pok f4" data-pok="bip"></span>
+    <span class="pok f5" data-pok="nova"></span>
+    <span class="pok f6" data-pok="kiki"></span>
   </div>
-  <h1 data-i18n="hero.title">A little crew of AI agents,<br>on your own server.</h1>
-  <p class="lede" data-i18n="hero.lede">Poks chat, remember, use your tools and ask before acting. Each one has a name, a face and a job. Free and open source.</p>
-  <div class="ctas">
-    <a class="pill pill-solid" href="#start" data-i18n="hero.start">Get started</a>
-    <a class="pill pill-ghost" href="https://github.com/open-pokko/open-pokko" data-i18n="hero.github">View on GitHub</a>
+  <a class="badge reveal" href="https://github.com/open-pokko/open-pokko"><span class="live"></span>Free &amp; open source · MIT <span class="arrow">→</span></a>
+  <h1 class="reveal">Your own crew <br>of <span class="grad">AI agents</span>.</h1>
+  <p class="lede reveal">Poks chat with you and with each other, remember what matters, use your tools and a computer of their own. They ask before anything that counts. On your server, with the model you choose.</p>
+  <div class="ctas reveal">
+    <a class="pill pill-solid lg" href="#start">Get started <span class="arrow">→</span></a>
+    <a class="pill pill-ghost lg" href="https://github.com/open-pokko/open-pokko">View on GitHub</a>
   </div>
-  <p class="meta" data-i18n="hero.meta">MIT · Self-hosted · Any OpenAI-compatible model · English & French</p>
 
-  <!-- Un aperçu de l'app, dessiné ici : le roster à gauche, la discussion au centre. -->
-  <div class="app" role="img" aria-label="Preview of Open-Pokko: the crew on the left, a conversation in the middle" data-i18n-aria="app.aria">
-    <aside class="roster">
-      <div class="roster-head"><span class="wordmark small"><span class="dim">open-</span>pokko</span><span class="plus">+</span></div>
-      <div class="search" data-i18n="app.search">Search</div>
-      <div class="item active"><img src="assets/pok/pip.svg" alt=""><div><b>Pip</b><span data-i18n="app.pip">Found 3 flights under €120</span></div></div>
-      <div class="item"><img src="assets/pok/mochi.svg" alt=""><div><b>Mochi</b><span data-i18n="app.mochi">Researching…</span></div><i class="dot"></i></div>
-      <div class="item"><img src="assets/pok/zuzu.svg" alt=""><div><b>Zuzu</b><span data-i18n="app.zuzu">Reminder set for 9:00</span></div></div>
-      <div class="item"><img src="assets/pok/bip.svg" alt=""><div><b>Bip</b><span data-i18n="app.bip">Server is healthy</span></div></div>
-      <div class="item group"><span class="cluster"><img src="assets/pok/tora.svg" alt=""><img src="assets/pok/nova.svg" alt=""><img src="assets/pok/kiki.svg" alt=""></span><div><b data-i18n="app.crew">The crew</b><span data-i18n="app.vote">Vote: Lisbon wins 3–1</span></div></div>
-    </aside>
-    <div class="thread">
-      <div class="thread-head"><img src="assets/pok/pip.svg" alt=""><b>Pip</b><span data-i18n="app.role">Assistant</span><span class="screen-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span></div>
-      <div class="msgs">
-        <p class="bubble me" data-i18n="app.ask">Find me a cheap weekend in Lisbon in March, and ask Mochi what the weather is like.</p>
-        <ul class="tools">
-          <li><span class="ok">✓</span><b data-i18n="app.t1">Web search</b><span>→</span><span data-i18n="app.t1r">12 results</span></li>
-          <li><span class="ok">✓</span><b data-i18n="app.t2">Ask a Pok</b><span>→</span><img src="assets/pok/mochi.svg" alt=""><span>Mochi</span></li>
-          <li><span class="ok">✓</span><b data-i18n="app.t3">Open a page</b><span>→</span><span>flights.example</span></li>
-        </ul>
-        <p class="bubble pok" data-i18n="app.answer">Three flights under €120 on 14–16 March. <span class="mention"><img src="assets/pok/mochi.svg" alt="">Mochi</span> says 18 °C and sunny. Shall I set a reminder to book on Friday?</p>
-        <div class="approval">
-          <div><b data-i18n="app.approve">Create a reminder</b><span data-i18n="app.approvewhen">Friday · 9:00 · “Book Lisbon flights”</span></div>
-          <span class="pill pill-solid xs" data-i18n="app.allow">Allow</span><span class="pill pill-ghost xs" data-i18n="app.deny">Refuse</span>
+  <!-- La scène : l'app rejouée en boucle (main.js). -->
+  <div class="stage reveal" id="stage">
+    <div class="window">
+      <div class="titlebar"><i></i><i></i><i></i><span>open-pokko</span></div>
+      <div class="app">
+        <aside class="roster">
+          <div class="search">Search</div>
+          <div class="item" data-who="pip"><span class="pok" data-pok="pip"></span><div><b>Pip</b><span class="status">Assistant</span></div></div>
+          <div class="item" data-who="mochi"><span class="pok" data-pok="mochi"></span><div><b>Mochi</b><span class="status">Researcher</span></div></div>
+          <div class="item" data-who="tora"><span class="pok" data-pok="tora"></span><div><b>Tora</b><span class="status">Planner</span></div></div>
+          <div class="item" data-who="zuzu"><span class="pok" data-pok="zuzu"></span><div><b>Zuzu</b><span class="status">Coach</span></div></div>
+          <div class="item" data-who="bip"><span class="pok" data-pok="bip"></span><div><b>Bip</b><span class="status">Sysadmin</span></div></div>
+          <div class="roster-foot"><span>Agenda</span><span>Shop</span><span>Computers</span></div>
+        </aside>
+        <div class="thread">
+          <div class="thread-head"><span class="pok" data-pok="pip"></span><b>Pip</b><span class="role">Assistant</span><span class="state"></span></div>
+          <div class="msgs" aria-live="off"></div>
+          <div class="composer"><span class="plus">+</span><span class="typed"></span><span class="send">↑</span></div>
+        </div>
+        <div class="screen">
+          <div class="screen-head"><span class="live"></span>Pip's computer<span class="take">Take over</span></div>
+          <div class="desk">
+            <div class="browser">
+              <div class="url"><span class="lock">🔒</span><span class="addr">energy.example/account</span></div>
+              <div class="page"></div>
+            </div>
+            <svg class="cursor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 11-7 1.5L9 22z" fill="#fff" stroke="#0B0B0D" stroke-width="1.5"/></svg>
+          </div>
         </div>
       </div>
-      <div class="composer"><span>+</span><span class="placeholder" data-i18n="app.write">Write to Pip…</span><span class="send">↑</span></div>
+    </div>
+    <div class="scenes" role="tablist" aria-label="Demo scenes">
+      <button role="tab" data-scene="0"><span>Ask the crew</span><i></i></button>
+      <button role="tab" data-scene="1"><span>Watch them debate</span><i></i></button>
+      <button role="tab" data-scene="2"><span>Give them a computer</span><i></i></button>
     </div>
   </div>
 </section>
 
+<!-- Les services branchés, en défilé. -->
+<section class="logos" aria-label="Works with">
+  <p class="kicker center">Plugs into 60 services, or any MCP server</p>
+  <div class="marquee"><div class="track"></div></div>
+</section>
+
 <section id="features" class="section">
-  <p class="kicker" data-i18n="features.kicker">What a Pok can do</p>
-  <h2 data-i18n="features.title">Teammates, not chat windows.</h2>
-  <div class="grid">
-    <article class="card"><img src="assets/pok/pip.svg" alt=""><h3 data-i18n="f1.t">One box for everyone</h3><p data-i18n="f1.p">Type what you need. The Pok you name answers, otherwise the one whose job fits.</p></article>
-    <article class="card"><img src="assets/pok/mochi.svg" alt=""><h3 data-i18n="f2.t">They talk to each other</h3><p data-i18n="f2.p">Consult each other, hold debates, vote, meet every day, or share a group chat with you.</p></article>
-    <article class="card"><img src="assets/pok/zuzu.svg" alt=""><h3 data-i18n="f3.t">They remember</h3><p data-i18n="f3.p">Notes, reminders and your documents carry across conversations. Answers quote the page.</p></article>
-    <article class="card"><img src="assets/pok/bip.svg" alt=""><h3 data-i18n="f4.t">A computer of their own</h3><p data-i18n="f4.p">A virtual desktop on your server: a real browser, a terminal, Thunderbird. Watch it live, take over any time.</p></article>
-    <article class="card"><img src="assets/pok/tora.svg" alt=""><h3 data-i18n="f5.t">Plugged into your tools</h3><p data-i18n="f5.p">60 services, most with a simple “Sign in”: Notion, GitHub, Google Calendar, Home Assistant… or any MCP server.</p></article>
-    <article class="card"><img src="assets/pok/nova.svg" alt=""><h3 data-i18n="f6.t">They ask first</h3><p data-i18n="f6.p">Sending, buying, signing in or running a command waits for your yes. Passwords never reach the model.</p></article>
-    <article class="card"><img src="assets/pok/kiki.svg" alt=""><h3 data-i18n="f7.t">Work on a schedule</h3><p data-i18n="f7.p">Morning brief, news watch, page watch, weekly review. Notifications reach your phone when it matters.</p></article>
-    <article class="card"><img src="assets/pok/rox.svg" alt=""><h3 data-i18n="f8.t">Any model, never stuck</h3><p data-i18n="f8.p">Any OpenAI-compatible provider, local or hosted. Line up a second one: it finishes the answer if the first fails.</p></article>
-    <article class="card"><img src="assets/pok/pip.svg" alt=""><h3 data-i18n="f9.t">Your data stays yours</h3><p data-i18n="f9.p">Everything lives in one SQLite file on your machine, with a daily backup. API keys are encrypted.</p></article>
+  <p class="kicker reveal">What a Pok can do</p>
+  <h2 class="reveal">Teammates, not chat windows.</h2>
+  <p class="sub reveal">Each Pok has a name, a face and a job. Talk to one, or to the whole crew at once.</p>
+
+  <div class="bento">
+    <article class="card wide reveal">
+      <div class="demo talk">
+        <div class="row l"><span class="pok" data-pok="mochi"></span><p>Prices drop 30% in late March.</p></div>
+        <div class="row r"><p>Then book for the 24th?</p><span class="pok" data-pok="tora"></span></div>
+        <div class="row l"><span class="pok" data-pok="zuzu"></span><p>Agreed. I'll remind everyone Friday.</p></div>
+      </div>
+      <h3>They talk to each other</h3>
+      <p>They consult, debate, vote and meet every day. Put up to six in a group chat and let them carry on.</p>
+    </article>
+
+    <article class="card reveal">
+      <div class="demo memory">
+        <span class="note">Léa is allergic to nuts</span>
+        <span class="note">Prefers trains to planes</span>
+        <span class="note">Holidays from June 5</span>
+      </div>
+      <h3>They remember</h3>
+      <p>Notes, reminders and your documents carry across conversations. Answers quote the page.</p>
+    </article>
+
+    <article class="card reveal">
+      <div class="demo ask">
+        <div class="mini-approval"><b>Send this email?</b><span>To: landlord@example.com</span><div><em class="yes">Allow</em><em>Refuse</em></div></div>
+      </div>
+      <h3>They ask first</h3>
+      <p>Sending, buying, signing in or running a command waits for your yes. Passwords never reach the model.</p>
+    </article>
+
+    <article class="card wide reveal">
+      <div class="demo desktop">
+        <div class="mini-win"><div class="bar"><i></i><i></i><i></i></div><div class="lines"><span></span><span></span><span class="short"></span></div><div class="btn">Download</div></div>
+        <svg class="mini-cursor" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 11-7 1.5L9 22z" fill="#fff" stroke="#0B0B0D" stroke-width="1.5"/></svg>
+        <div class="file">invoice-march.pdf</div>
+      </div>
+      <h3>A computer of their own</h3>
+      <p>A virtual desktop on your server with a real browser, a terminal and Thunderbird. Watch it live, take over any time.</p>
+    </article>
+
+    <article class="card reveal">
+      <div class="demo fallback">
+        <div class="prov"><b>Main model</b><span class="down">rate limited</span></div>
+        <div class="prov"><b>Backup model</b><span class="up">finishing the answer</span></div>
+      </div>
+      <h3>Any model, never stuck</h3>
+      <p>Any OpenAI-compatible provider, local or hosted. Add a second one and it takes over when the first fails.</p>
+    </article>
+
+    <article class="card reveal">
+      <div class="demo schedule">
+        <div class="slot"><time>07:30</time><span>Morning brief</span></div>
+        <div class="slot"><time>12:00</time><span>Price watch</span></div>
+        <div class="slot"><time>18:00</time><span>Crew meeting</span></div>
+      </div>
+      <h3>They work on a schedule</h3>
+      <p>Missions run on their own, and a notification reaches your phone when it matters.</p>
+    </article>
+
+    <article class="card reveal">
+      <div class="demo mail">
+        <div class="envelope"><b>Your sign-in code</b><span>Use 482 913 to continue</span></div>
+        <div class="code-chip">482913 → typed</div>
+      </div>
+      <h3>Your mail, as it arrives</h3>
+      <p>A Pok watches your inbox, tells you what matters, and types the sign-in codes sites email you.</p>
+    </article>
+
+    <article class="card full reveal">
+      <div class="demo data">
+        <div class="db"><span>pokko.db</span><small>one file · on your machine</small></div>
+      </div>
+      <h3>Your data stays yours</h3>
+      <p>Everything lives in one SQLite file on your machine. API keys are encrypted, backups run daily.</p>
+    </article>
   </div>
 </section>
 
-<section class="section shots">
-  <p class="kicker" data-i18n="shots.kicker">Inside</p>
-  <h2 data-i18n="shots.title">Calm around, alive in the middle.</h2>
-  <figure class="shot wide"><img src="assets/screenshots/chat.png" alt="A conversation where Poks discuss, next to the notebook of what this Pok knows" loading="lazy" data-i18n-alt="shots.chat"></figure>
-  <div class="shot-row">
-    <figure class="shot"><img src="assets/screenshots/hatch.png" alt="Hatching a new Pok: pick a role, give it a name" loading="lazy" data-i18n-alt="shots.hatch"><figcaption data-i18n="shots.hatchc">Hatch a new one: pick a role, a name and a face.</figcaption></figure>
-    <figure class="shot"><img src="assets/screenshots/agenda.png" alt="The agenda with reminders and the daily crew meeting" loading="lazy" data-i18n-alt="shots.agenda"><figcaption data-i18n="shots.agendac">One agenda: reminders and daily meetings, just tell a Pok.</figcaption></figure>
+<!-- Faire éclore un Pok : formes, yeux, couleurs qui défilent. -->
+<section id="hatch" class="section hatch">
+  <div class="hatch-text">
+    <p class="kicker reveal">Hatch your own</p>
+    <h2 class="reveal">A face, a name<br>and a job.</h2>
+    <p class="sub reveal">Pick a role, mix six shapes, eight pairs of eyes, hats and colors. Or just ask: “make me a Pok that follows cycling.” It shows you the card, you say yes, it joins the crew.</p>
+    <div class="roles reveal"><span>Assistant</span><span>Researcher</span><span>Coach</span><span>Chef</span><span>Developer</span><span>Gardener</span><span>Teacher</span><span>Sysadmin</span></div>
+  </div>
+  <div class="hatchery reveal" aria-hidden="true">
+    <div class="egg"><span class="pok" id="hatched"></span></div>
+    <div class="nameplate"><b id="hatched-name">Pip</b><span id="hatched-role">Assistant</span></div>
   </div>
 </section>
 
 <section id="family" class="section">
-  <p class="kicker" data-i18n="family.kicker">The family</p>
-  <h2 data-i18n="family.title">Small pieces, each with one job.</h2>
+  <p class="kicker reveal">The family</p>
+  <h2 class="reveal">Small pieces, each with one job.</h2>
   <div class="family">
-    <a class="repo" href="https://github.com/open-pokko/open-pokko"><b>Open-Pokko</b><span data-i18n="r1">The app: your crew, their memory, their tools.</span></a>
-    <a class="repo" href="https://github.com/open-pokko/burrow"><b>Burrow</b><span data-i18n="r2">A computer of their own, in a container.</span></a>
-    <a class="repo" href="https://github.com/open-pokko/nest"><b>Nest</b><span data-i18n="r3">The desktop app that lets them work on your computer, within your limits.</span></a>
-    <a class="repo" href="https://github.com/open-pokko/chirp"><b>Chirp</b><span data-i18n="r4">A voice and ears, on your own machine.</span></a>
-    <a class="repo" href="https://github.com/open-pokko/den"><b>Den</b><span data-i18n="r5">A shared memory, in linked Markdown notes.</span></a>
-    <a class="repo" href="https://github.com/open-pokko/shop"><b>Shop</b><span data-i18n="r6">Poks made by the community, checked before they move in.</span></a>
+    <a class="repo reveal" href="https://github.com/open-pokko/open-pokko"><span class="icon">◐</span><b>Open-Pokko</b><span>The app. Your crew, their memory, their tools.</span></a>
+    <a class="repo reveal" href="https://github.com/open-pokko/burrow"><span class="icon">▣</span><b>Burrow</b><span>A computer of their own, in a container.</span></a>
+    <a class="repo reveal" href="https://github.com/open-pokko/nest"><span class="icon">⌂</span><b>Nest</b><span>The desktop app that lets them work on your computer, within your limits.</span></a>
+    <a class="repo reveal" href="https://github.com/open-pokko/chirp"><span class="icon">◉</span><b>Chirp</b><span>A voice and ears, on your own machine.</span></a>
+    <a class="repo reveal" href="https://github.com/open-pokko/den"><span class="icon">❖</span><b>Den</b><span>A shared memory, in linked Markdown notes.</span></a>
+    <a class="repo reveal" href="https://github.com/open-pokko/shop"><span class="icon">✦</span><b>Shop</b><span>Poks made by the community, checked before they move in.</span></a>
   </div>
 </section>
 
-<section id="start" class="section">
-  <p class="kicker" data-i18n="start.kicker">Get started</p>
-  <h2 data-i18n="start.title">Up in a minute.</h2>
-  <p class="lede left" data-i18n="start.p">With Docker, on any machine. Open http://localhost:3000: the first account becomes the administrator, then a short setup walks you through the AI provider and your first Pok.</p>
-  <div class="code">
-    <button type="button" class="copy" data-i18n="start.copy">Copy</button>
-<pre><code>git clone https://github.com/open-pokko/open-pokko.git
-cd open-pokko
-docker compose up -d</code></pre>
+<section id="start" class="section start">
+  <div>
+    <p class="kicker reveal">Get started</p>
+    <h2 class="reveal">Up in a minute.</h2>
+    <p class="sub reveal">With Docker, on any machine. Open <code>localhost:3000</code>: the first account becomes the admin, and a short setup walks you through your AI provider and your first Pok.</p>
+    <p class="reveal"><a class="link" href="https://github.com/open-pokko/open-pokko/blob/main/docs/installation.md">Other ways to install →</a></p>
   </div>
-  <p class="meta left"><a href="https://github.com/open-pokko/open-pokko/blob/main/docs/installation.md" data-i18n="start.more">Other ways to install →</a></p>
+  <div class="terminal reveal" id="terminal">
+    <div class="titlebar"><i></i><i></i><i></i><span>terminal</span><button type="button" class="copy">Copy</button></div>
+    <pre><code></code></pre>
+  </div>
+</section>
+
+<section class="outro">
+  <div class="lineup" aria-hidden="true">
+    <span class="pok" data-pok="rox"></span><span class="pok" data-pok="mochi"></span><span class="pok" data-pok="zuzu"></span><span class="pok big" data-pok="pip"></span><span class="pok" data-pok="tora"></span><span class="pok" data-pok="bip"></span><span class="pok" data-pok="nova"></span>
+  </div>
+  <h2 class="reveal">Your crew is waiting.</h2>
+  <div class="ctas reveal">
+    <a class="pill pill-solid lg" href="#start">Hatch your first Pok <span class="arrow">→</span></a>
+    <a class="pill pill-ghost lg" href="https://github.com/open-pokko/open-pokko/discussions">Join the discussions</a>
+  </div>
 </section>
 
 </main>
 
 <footer class="footer">
-  <span class="wordmark small"><img src="assets/logo.svg" alt="" width="18" height="18"><span><span class="dim">open-</span>pokko</span></span>
-  <span data-i18n="footer.mit">MIT licensed · made by its contributors</span>
+  <span class="wordmark small"><span class="pok" data-pok="pip"></span><span><span class="dim">open-</span>pokko</span></span>
+  <span>MIT licensed · made by its contributors</span>
   <nav aria-label="Footer">
     <a href="https://github.com/open-pokko">GitHub</a>
-    <a href="https://github.com/open-pokko/open-pokko/discussions" data-i18n="footer.discuss">Discussions</a>
-    <a href="https://github.com/open-pokko/.github/blob/main/CONTRIBUTING.md" data-i18n="footer.contrib">Contribute</a>
+    <a href="https://github.com/open-pokko/open-pokko/tree/main/docs">Docs</a>
+    <a href="https://github.com/open-pokko/.github/blob/main/CONTRIBUTING.md">Contribute</a>
   </nav>
 </footer>
 
-<script src="main.js" defer></script>
 </body>
 </html>
