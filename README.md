@@ -14,7 +14,7 @@ The demo scenes, the hatchery and the terminal are animated in `main.js`. GitHub
 
 The Pok avatars (`poks.js`) are drawn with Open-Pokko's own avatar code (`web/lib/avatar.ts`). Geist and Geist Mono are by Vercel, under the SIL Open Font License (`assets/fonts/OFL.txt`).
 
-Service logos from [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT), as in the app; each belongs to its owner.
+Service logos as in the app (paths from gilbarbara/logos and Simple Icons, CC0); each belongs to its owner.
 
 ## License
 

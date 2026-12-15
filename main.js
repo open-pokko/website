@@ -27,6 +27,7 @@ const seen = new IntersectionObserver((entries) => {
   for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
 }, { threshold: 0.12 });
 for (const node of document.querySelectorAll(".reveal")) seen.observe(node);
+document.querySelectorAll(".tile").forEach((tile, i) => tile.style.setProperty("--i", i));
 for (const group of [".bento .card", ".family .repo"]) document.querySelectorAll(group).forEach((n, i) => n.style.setProperty("--delay", `${(i % 3) * 0.08}s`));
 const nav = $(".nav");
 addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), { passive: true });
