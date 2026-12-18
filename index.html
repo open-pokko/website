@@ -24,8 +24,9 @@
 <header class="nav">
   <a class="wordmark" href="#top" aria-label="Open-Pokko home"><span class="pok" data-pok="pip"></span><span><span class="dim">open-</span>pokko</span></a>
   <nav aria-label="Main">
+    <a href="#answers">Answers</a>
     <a href="#features">Features</a>
-    <a href="#hatch">Hatch</a>
+    <a href="#hatch">Make a Pok</a>
     <a href="#family">Family</a>
     <a href="https://github.com/open-pokko/open-pokko/tree/main/docs">Docs</a>
   </nav>
@@ -37,25 +38,31 @@
 
 <main id="main">
 
-<!-- Ouverture : la bande flotte autour du titre. -->
+<!-- Ouverture : le titre, et la bande empilée à côté (elle suit la souris). -->
 <section class="hero" id="top">
-  <div class="glow" aria-hidden="true"></div>
-  <div class="floaters" aria-hidden="true">
-    <span class="pok f1" data-pok="mochi"></span>
-    <span class="pok f2" data-pok="zuzu"></span>
-    <span class="pok f3" data-pok="tora"></span>
-    <span class="pok f4" data-pok="bip"></span>
-    <span class="pok f5" data-pok="nova"></span>
-    <span class="pok f6" data-pok="kiki"></span>
+  <div class="intro">
+    <h1>Your own crew of AI agents.</h1>
+    <p class="lede">Poks chat with you and with each other, remember what matters, and use your tools. They run on your server, with the model you choose.</p>
+    <div class="ctas">
+      <a class="pill pill-solid lg" href="#start">Get started</a>
+      <a class="pill pill-ghost lg" href="https://github.com/open-pokko/open-pokko">View on GitHub</a>
+    </div>
+    <p class="note">Free and open source, under the MIT license.</p>
   </div>
-  <a class="badge reveal" href="https://github.com/open-pokko/open-pokko"><span class="live"></span>Free &amp; open source · MIT <span class="arrow">→</span></a>
-  <h1 class="reveal">Your own crew <br>of <span class="grad">AI agents</span>.</h1>
-  <p class="lede reveal">Poks chat with you and with each other, remember what matters, use your tools and a computer of their own. They ask before anything that counts. On your server, with the model you choose.</p>
-  <div class="ctas reveal">
-    <a class="pill pill-solid lg" href="#start">Get started <span class="arrow">→</span></a>
-    <a class="pill pill-ghost lg" href="https://github.com/open-pokko/open-pokko">View on GitHub</a>
+  <div class="crowd" aria-hidden="true">
+    <span class="pok" data-pok="pip" data-look style="left:-1.6%;top:58%;width:35.9%;--r:0deg;--i:0"></span>
+    <span class="pok" data-pok="tora" data-look style="left:29.4%;top:71%;width:26.6%;--r:-3deg;--i:1"></span>
+    <span class="pok" data-pok="heart" data-look style="left:51.6%;top:64%;width:31.2%;--r:0deg;--i:2"></span>
+    <span class="pok" data-pok="red" data-look style="left:76.6%;top:73%;width:23.4%;--r:0deg;--i:3"></span>
+    <span class="pok" data-pok="white" data-look style="left:17.2%;top:39.8%;width:29.7%;--r:0deg;--i:4"></span>
+    <span class="pok" data-pok="green" data-look style="left:42.2%;top:38.2%;width:29.7%;--r:-7deg;--i:5"></span>
+    <span class="pok" data-pok="mochi" data-look style="left:67.2%;top:41%;width:26.6%;--r:8deg;--i:6"></span>
+    <span class="pok" data-pok="violet" data-look style="left:53.1%;top:11%;width:28.1%;--r:16deg;--i:7"></span>
+    <span class="pok" data-pok="cyan" data-look style="left:25%;top:33.2%;width:11%;--r:0deg;--i:8"></span>
   </div>
+</section>
 
+<section class="section demo" aria-label="Demo">
   <!-- La scène : l'app rejouée en boucle (main.js). -->
   <div class="stage reveal" id="stage">
     <div class="window">
@@ -66,9 +73,9 @@
           <div class="item" data-who="pip"><span class="pok" data-pok="pip"></span><div><b>Pip</b><span class="status">Assistant</span></div></div>
           <div class="item" data-who="mochi"><span class="pok" data-pok="mochi"></span><div><b>Mochi</b><span class="status">Researcher</span></div></div>
           <div class="item" data-who="tora"><span class="pok" data-pok="tora"></span><div><b>Tora</b><span class="status">Planner</span></div></div>
-          <div class="item" data-who="zuzu"><span class="pok" data-pok="zuzu"></span><div><b>Zuzu</b><span class="status">Coach</span></div></div>
-          <div class="item" data-who="bip"><span class="pok" data-pok="bip"></span><div><b>Bip</b><span class="status">Sysadmin</span></div></div>
-          <div class="roster-foot"><span>Agenda</span><span>Shop</span><span>Computers</span></div>
+          <div class="item" data-who="kumo"><span class="pok" data-pok="kumo"></span><div><b>Kumo</b><span class="status">Coach</span></div></div>
+          <div class="item" data-who="nori"><span class="pok" data-pok="nori"></span><div><b>Nori</b><span class="status">Sysadmin</span></div></div>
+          <div class="roster-foot"><span>Calendar</span><span>Shop</span><span>Computers</span></div>
         </aside>
         <div class="thread">
           <div class="thread-head"><span class="pok" data-pok="pip"></span><b>Pip</b><span class="role">Assistant</span><span class="state"></span></div>
@@ -95,191 +102,170 @@
   </div>
 </section>
 
-<!-- Les services branchés, en défilé. -->
-<section id="connectors" class="logos section" aria-label="Works with">
-  <p class="kicker center reveal">Connectors</p>
-  <h2 class="center reveal">Works with the tools<br>you already use.</h2>
-  <ul class="wall reveal">
-    <li class="tile" title="GitHub"><img src="assets/logos/github.png" alt="GitHub" loading="lazy"></li>
-    <li class="tile" title="Notion"><img src="assets/logos/notion.png" alt="Notion" loading="lazy"></li>
-    <li class="tile" title="Google Calendar"><img src="assets/logos/google-calendar.png" alt="Google Calendar" loading="lazy"></li>
-    <li class="tile" title="Gmail"><img src="assets/logos/gmail.png" alt="Gmail" loading="lazy"></li>
-    <li class="tile" title="Slack"><img src="assets/logos/slack.svg" alt="Slack" loading="lazy"></li>
-    <li class="tile" title="Linear"><img src="assets/logos/linear.jpg" alt="Linear" loading="lazy" class="full"></li>
-    <li class="tile" title="Google Drive"><img src="assets/logos/google-drive.png" alt="Google Drive" loading="lazy"></li>
-    <li class="tile" title="Todoist"><img src="assets/logos/todoist.svg" alt="Todoist" loading="lazy" class="full"></li>
-    <li class="tile" title="Home Assistant"><img src="assets/logos/home-assistant.svg" alt="Home Assistant" loading="lazy"></li>
-    <li class="tile" title="Stripe"><img src="assets/logos/stripe.svg" alt="Stripe" loading="lazy"></li>
-    <li class="tile" title="Trello"><img src="assets/logos/trello.svg" alt="Trello" loading="lazy" class="full"></li>
-    <li class="tile" title="Vercel"><img src="assets/logos/vercel.svg" alt="Vercel" loading="lazy"></li>
-    <li class="tile" title="Airtable"><img src="assets/logos/airtable.svg" alt="Airtable" loading="lazy"></li>
-    <li class="tile" title="Atlassian"><img src="assets/logos/atlassian.svg" alt="Atlassian" loading="lazy"></li>
-    <li class="tile" title="Brave Search"><img src="assets/logos/brave-search.png" alt="Brave Search" loading="lazy"></li>
-    <li class="tile" title="Buildkite"><img src="assets/logos/buildkite.svg" alt="Buildkite" loading="lazy"></li>
-    <li class="tile" title="Calendly"><img src="assets/logos/calendly.svg" alt="Calendly" loading="lazy"></li>
-    <li class="tile" title="Canva"><img src="assets/logos/canva.jpg" alt="Canva" loading="lazy" class="full"></li>
-    <li class="tile" title="ClickUp"><img src="assets/logos/clickup.svg" alt="ClickUp" loading="lazy"></li>
-    <li class="tile" title="Cloudflare"><img src="assets/logos/cloudflare.svg" alt="Cloudflare" loading="lazy"></li>
-    <li class="tile" title="Coda"><img src="assets/logos/coda.svg" alt="Coda" loading="lazy" class="full"></li>
-    <li class="tile" title="CoinGecko"><img src="assets/logos/coingecko.png" alt="CoinGecko" loading="lazy"></li>
-    <li class="tile" title="Context7"><img src="assets/logos/context7.png" alt="Context7" loading="lazy" class="full"></li>
-    <li class="tile" title="data.gouv.fr"><img src="assets/logos/datagouv.png" alt="data.gouv.fr" loading="lazy" class="full"></li>
-    <li class="tile" title="DeepWiki"><img src="assets/logos/deepwiki.png" alt="DeepWiki" loading="lazy" class="full"></li>
-    <li class="tile" title="Exa"><img src="assets/logos/exa.svg" alt="Exa" loading="lazy"></li>
-    <li class="tile" title="Fireflies"><img src="assets/logos/fireflies.png" alt="Fireflies" loading="lazy"></li>
-    <li class="tile" title="GitLab"><img src="assets/logos/gitlab.svg" alt="GitLab" loading="lazy"></li>
-    <li class="tile" title="Globalping"><img src="assets/logos/globalping.png" alt="Globalping" loading="lazy"></li>
-    <li class="tile" title="Granola"><img src="assets/logos/granola.png" alt="Granola" loading="lazy" class="full"></li>
-    <li class="tile" title="Hugging Face"><img src="assets/logos/huggingface.png" alt="Hugging Face" loading="lazy"></li>
-    <li class="tile" title="Intercom"><img src="assets/logos/intercom.svg" alt="Intercom" loading="lazy" class="full"></li>
-    <li class="tile" title="Jellyfin"><img src="assets/logos/jellyfin.svg" alt="Jellyfin" loading="lazy"></li>
-    <li class="tile" title="Kiwi.com"><img src="assets/logos/kiwi.png" alt="Kiwi.com" loading="lazy" class="full"></li>
-    <li class="tile" title="Make"><img src="assets/logos/make.svg" alt="Make" loading="lazy"></li>
-    <li class="tile" title="Mem"><img src="assets/logos/mem.png" alt="Mem" loading="lazy" class="full"></li>
-    <li class="tile" title="Microsoft Learn"><img src="assets/logos/microsoft-learn.png" alt="Microsoft Learn" loading="lazy"></li>
-    <li class="tile" title="Miro"><img src="assets/logos/miro.svg" alt="Miro" loading="lazy" class="full"></li>
-    <li class="tile" title="monday.com"><img src="assets/logos/monday.svg" alt="monday.com" loading="lazy"></li>
-    <li class="tile" title="Neon"><img src="assets/logos/neon.svg" alt="Neon" loading="lazy" class="full"></li>
-    <li class="tile" title="Netlify"><img src="assets/logos/netlify.svg" alt="Netlify" loading="lazy"></li>
-    <li class="tile" title="ntfy"><img src="assets/logos/ntfy.svg" alt="ntfy" loading="lazy"></li>
-    <li class="tile" title="PayPal"><img src="assets/logos/paypal.svg" alt="PayPal" loading="lazy"></li>
-    <li class="tile" title="PostHog"><img src="assets/logos/posthog.svg" alt="PostHog" loading="lazy"></li>
-    <li class="tile" title="Readwise"><img src="assets/logos/readwise.png" alt="Readwise" loading="lazy"></li>
-    <li class="tile" title="Semgrep"><img src="assets/logos/semgrep.png" alt="Semgrep" loading="lazy"></li>
-    <li class="tile" title="Sentry"><img src="assets/logos/sentry.svg" alt="Sentry" loading="lazy"></li>
-    <li class="tile" title="Steam"><img src="assets/logos/steam.svg" alt="Steam" loading="lazy"></li>
-    <li class="tile" title="Supabase"><img src="assets/logos/supabase.svg" alt="Supabase" loading="lazy"></li>
-    <li class="tile" title="Tailscale"><img src="assets/logos/tailscale.svg" alt="Tailscale" loading="lazy"></li>
-    <li class="tile" title="TickTick"><img src="assets/logos/ticktick.svg" alt="TickTick" loading="lazy"></li>
-    <li class="tile" title="trivago"><img src="assets/logos/trivago.svg" alt="trivago" loading="lazy"></li>
-    <li class="tile" title="Webflow"><img src="assets/logos/webflow.svg" alt="Webflow" loading="lazy"></li>
-    <li class="tile" title="Wix"><img src="assets/logos/wix.svg" alt="Wix" loading="lazy"></li>
-    <li class="tile" title="WordPress"><img src="assets/logos/wordpress.svg" alt="WordPress" loading="lazy"></li>
-    <li class="tile" title="Zapier"><img src="assets/logos/zapier.svg" alt="Zapier" loading="lazy"></li>
-  </ul>
-  <p class="sub center reveal">One click to connect. Anything else plugs in as an MCP server.</p>
+<!-- Les cartes du chat : de vraies captures de l'app. -->
+<section id="answers" class="section">
+  <div class="answers">
+    <div class="col">
+      <header class="reveal">
+        <h2>Ask a question, get something you can use.</h2>
+        <p class="sub">Poks answer with live cards. Tap an hour, open an email, read a value off the chart, right there in the chat.</p>
+      </header>
+    <figure class="answer reveal" id="a-weather">
+      <figcaption>Do I need an umbrella today?</figcaption>
+      <div class="reply"><span class="pok" data-pok="pip" data-look></span><img src="assets/cards/weather.webp" width="872" height="1614" alt="Weather card: rain in Lisbon, 16 degrees, with the next hours and the next seven days." loading="lazy"></div>
+    </figure>
+    </div>
+    <div class="col">
+    <figure class="answer reveal" id="a-inbox">
+      <figcaption>Anything new in my inbox?</figcaption>
+      <div class="reply"><span class="pok" data-pok="mochi" data-look></span><img src="assets/cards/inbox.webp" width="872" height="1194" alt="Inbox card: emails sorted into to do, sign-in codes, and bills, with amounts and codes picked out." loading="lazy"></div>
+    </figure>
+    <figure class="answer reveal" id="a-chart">
+      <figcaption>How are sales doing?</figcaption>
+      <div class="reply"><span class="pok" data-pok="tora" data-look></span><img src="assets/cards/chart.webp" width="872" height="646" alt="Chart card: monthly sales as a line, reading 36,800 euros in September." loading="lazy"></div>
+    </figure>
+    </div>
+    <div class="col">
+    <figure class="answer reveal" id="a-agenda">
+      <figcaption>What does tomorrow look like?</figcaption>
+      <div class="reply"><span class="pok" data-pok="kumo" data-look></span><img src="assets/cards/agenda.webp" width="872" height="1216" alt="Calendar card: a day on a timeline, with free time shown and two clashing meetings flagged in red." loading="lazy"></div>
+    </figure>
+    <figure class="answer reveal" id="a-web">
+      <figcaption>Find how to keep slugs off my tomatoes</figcaption>
+      <div class="reply"><span class="pok" data-pok="nori" data-look></span><img src="assets/cards/web.webp" width="872" height="786" alt="Web search card: four results with their site icons, one marked as read." loading="lazy"></div>
+    </figure>
+    </div>
+  </div>
 </section>
 
 <section id="features" class="section">
-  <p class="kicker reveal">What a Pok can do</p>
-  <h2 class="reveal">Teammates, not chat windows.</h2>
+  <h2 class="reveal">Meet the team.</h2>
   <p class="sub reveal">Each Pok has a name, a face and a job. Talk to one, or to the whole crew at once.</p>
-
-  <div class="bento">
-    <article class="card wide reveal">
-      <div class="demo talk">
-        <div class="row l"><span class="pok" data-pok="mochi"></span><p>Prices drop 30% in late March.</p></div>
-        <div class="row r"><p>Then book for the 24th?</p><span class="pok" data-pok="tora"></span></div>
-        <div class="row l"><span class="pok" data-pok="zuzu"></span><p>Agreed. I'll remind everyone Friday.</p></div>
-      </div>
+  <div class="tiles">
+    <article class="tile talk reveal">
       <h3>They talk to each other</h3>
-      <p>They consult, debate, vote and meet every day. Put up to six in a group chat and let them carry on.</p>
+      <p>They consult, debate and vote. Put up to six in a group chat and let them carry on.</p>
+      <div class="scene" aria-hidden="true"><span class="pok" data-pok="mochi" data-look></span><div class="panel"><p class="b">Prices drop 30% in late March.</p><p class="b me">Then book for the 24th?</p><span class="pok second" data-pok="tora" data-look></span></div></div>
     </article>
-
-    <article class="card reveal">
-      <div class="demo memory">
-        <span class="note">Léa is allergic to nuts</span>
-        <span class="note">Prefers trains to planes</span>
-        <span class="note">Holidays from June 5</span>
-      </div>
-      <h3>They remember</h3>
-      <p>Notes, reminders and your documents carry across conversations. Answers quote the page.</p>
-    </article>
-
-    <article class="card reveal">
-      <div class="demo ask">
-        <div class="mini-approval"><b>Send this email?</b><span>To: landlord@example.com</span><div><em class="yes">Allow</em><em>Refuse</em></div></div>
-      </div>
+    <article class="tile  reveal">
       <h3>They ask first</h3>
       <p>Sending, buying, signing in or running a command waits for your yes. Passwords never reach the model.</p>
+      <div class="scene" aria-hidden="true"><span class="pok" data-pok="pip" data-look></span><div class="panel"><b>Send this email?</b><span>To: landlord@example.com</span><div class="row"><em class="yes">Allow</em><em>Refuse</em></div></div></div>
     </article>
-
-    <article class="card wide reveal">
-      <div class="demo desktop">
-        <div class="mini-win"><div class="bar"><i></i><i></i><i></i></div><div class="lines"><span></span><span></span><span class="short"></span></div><div class="btn">Download</div></div>
-        <svg class="mini-cursor" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 11-7 1.5L9 22z" fill="#fff" stroke="#0B0B0D" stroke-width="1.5"/></svg>
-        <div class="file">invoice-march.pdf</div>
-      </div>
-      <h3>A computer of their own</h3>
-      <p>A virtual desktop on your server with a real browser, a terminal and Thunderbird. Watch it live, take over any time.</p>
+    <article class="tile  reveal">
+      <h3>They remember</h3>
+      <p>Notes, reminders and your documents carry across conversations. Answers quote the page.</p>
+      <div class="scene" aria-hidden="true"><span class="pok" data-pok="kumo" data-look></span><div class="panel"><span class="line">Léa is allergic to nuts</span><span class="line">Prefers trains to planes</span><span class="line">Holidays from June 5</span></div></div>
     </article>
-
-    <article class="card reveal">
-      <div class="demo fallback">
-        <div class="prov"><b>Main model</b><span class="down">rate limited</span></div>
-        <div class="prov"><b>Backup model</b><span class="up">finishing the answer</span></div>
-      </div>
-      <h3>Any model, never stuck</h3>
+    <article class="tile  reveal">
+      <h3>They have their own computer</h3>
+      <p>A desktop on your server with a real browser and a terminal. Watch it live, take over any time.</p>
+      <div class="scene" aria-hidden="true"><span class="pok" data-pok="nori" data-look></span><div class="panel"><div class="dots"><i></i><i></i><i></i></div><span class="line">Signed in</span><span class="line">Invoice for March found</span><span class="line">invoice-march.pdf saved</span></div></div>
+    </article>
+    <article class="tile  reveal">
+      <h3>They work with any model</h3>
       <p>Any OpenAI-compatible provider, local or hosted. Add a second one and it takes over when the first fails.</p>
+      <div class="scene" aria-hidden="true"><span class="pok" data-pok="green" data-look></span><div class="panel"><div class="split"><b>Main model</b><span class="bad">rate limited</span></div><div class="split"><b>Backup model</b><span class="ok">finishing the answer</span></div></div></div>
     </article>
-
-    <article class="card reveal">
-      <div class="demo schedule">
-        <div class="slot"><time>07:30</time><span>Morning brief</span></div>
-        <div class="slot"><time>12:00</time><span>Price watch</span></div>
-        <div class="slot"><time>18:00</time><span>Crew meeting</span></div>
-      </div>
-      <h3>They work on a schedule</h3>
-      <p>Missions run on their own, and a notification reaches your phone when it matters.</p>
-    </article>
-
-    <article class="card reveal">
-      <div class="demo mail">
-        <div class="envelope"><b>Your sign-in code</b><span>Use 482 913 to continue</span></div>
-        <div class="code-chip">482913 → typed</div>
-      </div>
-      <h3>Your mail, as it arrives</h3>
-      <p>A Pok watches your inbox, tells you what matters, and types the sign-in codes sites email you.</p>
-    </article>
-
-    <article id="data" class="card full reveal">
-      <div class="demo data">
-        <div class="file"><b>pokko.db</b><small>Local SQLite file</small></div>
-        <ul class="facts">
-          <li>API keys encrypted</li>
-          <li>Daily backups</li>
-          <li>No account, no cloud</li>
-        </ul>
-      </div>
-      <h3>Your data stays yours</h3>
-      <p>Everything lives in one SQLite file on your machine. API keys are encrypted, backups run daily.</p>
+    <article class="tile  reveal">
+      <h3>They work while you sleep</h3>
+      <p>Missions run on their own schedule, and a notification reaches your phone when it matters.</p>
+      <div class="scene" aria-hidden="true"><span class="pok" data-pok="white" data-look></span><div class="panel"><div class="split"><b>Morning brief</b><time>07:30</time></div><div class="split"><b>Price watch</b><time>12:00</time></div><div class="split"><b>Crew meeting</b><time>18:00</time></div></div></div>
     </article>
   </div>
 </section>
 
-<!-- Faire éclore un Pok : formes, yeux, couleurs qui défilent. -->
+<!-- L'atelier : les mêmes formes, yeux et bouches que dans l'app (poks.js). -->
 <section id="hatch" class="section hatch">
-  <div class="hatch-text">
-    <p class="kicker reveal">Hatch your own</p>
-    <h2 class="reveal">A face, a name<br>and a job.</h2>
-    <p class="sub reveal">Pick a role, mix six shapes, eight pairs of eyes, hats and colors. Or just ask: “make me a Pok that follows cycling.” It shows you the card, you say yes, it joins the crew.</p>
-    <div class="roles reveal"><span>Assistant</span><span>Researcher</span><span>Coach</span><span>Chef</span><span>Developer</span><span>Gardener</span><span>Teacher</span><span>Sysadmin</span></div>
+  <div class="hatchery reveal">
+    <span class="pok" id="hatched" aria-hidden="true"></span>
+    <div class="plate"><b id="hatched-name">Pip</b><button type="button" class="pill pill-ghost sm" id="shuffle">Surprise me</button></div>
   </div>
-  <div class="hatchery reveal" aria-hidden="true">
-    <div class="egg"><span class="pok" id="hatched"></span></div>
-    <div class="nameplate"><b id="hatched-name">Pip</b><span id="hatched-role">Assistant</span></div>
+  <div class="maker">
+    <h2 class="reveal">Make one of your own.</h2>
+    <p class="sub reveal">Pick a face here, the way you would in the app. Or just ask: “make me a Pok that follows cycling.” It shows you the card, you say yes, it joins the crew.</p>
+    <div class="picks reveal">
+      <div role="group" aria-label="Shape" data-pick="shape"></div>
+      <div role="group" aria-label="Eyes" data-pick="eyes"></div>
+      <div role="group" aria-label="Mouth" data-pick="mouth"></div>
+      <div role="group" aria-label="Color" data-pick="color"></div>
+    </div>
   </div>
 </section>
 
-<section id="family" class="section">
-  <p class="kicker reveal">The family</p>
-  <h2 class="reveal">Small pieces, each with one job.</h2>
-  <div class="family">
-    <a class="repo reveal" href="https://github.com/open-pokko/open-pokko"><img src="assets/family/open-pokko.webp" alt="" loading="lazy" width="640" height="400"><b>Open-Pokko</b><span>The app. Your crew, their memory, their tools.</span></a>
-    <a class="repo reveal" href="https://github.com/open-pokko/burrow"><img src="assets/family/burrow.webp" alt="" loading="lazy" width="640" height="400"><b>Burrow</b><span>A computer of their own, in a container.</span></a>
-    <a class="repo reveal" href="https://github.com/open-pokko/nest"><img src="assets/family/nest.webp" alt="" loading="lazy" width="640" height="400"><b>Nest</b><span>The desktop app that lets them work on your computer, within your limits.</span></a>
-    <a class="repo reveal" href="https://github.com/open-pokko/chirp"><img src="assets/family/chirp.webp" alt="" loading="lazy" width="640" height="400"><b>Chirp</b><span>A voice and ears, on your own machine.</span></a>
-    <a class="repo reveal" href="https://github.com/open-pokko/den"><img src="assets/family/den.webp" alt="" loading="lazy" width="640" height="400"><b>Den</b><span>A shared memory, in linked Markdown notes.</span></a>
-    <a class="repo reveal" href="https://github.com/open-pokko/shop"><img src="assets/family/shop.webp" alt="" loading="lazy" width="640" height="400"><b>Shop</b><span>Poks made by the community, checked before they move in.</span></a>
-  </div>
+<section id="connectors" class="section">
+  <h2 class="reveal">Works with the tools you already use.</h2>
+  <p class="sub reveal">One click to connect. Anything else plugs in as an MCP server.</p>
+  <ul class="wall reveal">
+    <li class="logo" title="GitHub"><img src="assets/logos/github.png" alt="GitHub" loading="lazy"></li>
+    <li class="logo" title="Notion"><img src="assets/logos/notion.png" alt="Notion" loading="lazy"></li>
+    <li class="logo" title="Google Calendar"><img src="assets/logos/google-calendar.png" alt="Google Calendar" loading="lazy"></li>
+    <li class="logo" title="Gmail"><img src="assets/logos/gmail.png" alt="Gmail" loading="lazy"></li>
+    <li class="logo" title="Slack"><img src="assets/logos/slack.svg" alt="Slack" loading="lazy"></li>
+    <li class="logo" title="Linear"><img src="assets/logos/linear.jpg" alt="Linear" loading="lazy" class="full"></li>
+    <li class="logo" title="Google Drive"><img src="assets/logos/google-drive.png" alt="Google Drive" loading="lazy"></li>
+    <li class="logo" title="Todoist"><img src="assets/logos/todoist.svg" alt="Todoist" loading="lazy" class="full"></li>
+    <li class="logo" title="Home Assistant"><img src="assets/logos/home-assistant.svg" alt="Home Assistant" loading="lazy"></li>
+    <li class="logo" title="Stripe"><img src="assets/logos/stripe.svg" alt="Stripe" loading="lazy"></li>
+    <li class="logo" title="Trello"><img src="assets/logos/trello.svg" alt="Trello" loading="lazy" class="full"></li>
+    <li class="logo" title="Vercel"><img src="assets/logos/vercel.svg" alt="Vercel" loading="lazy"></li>
+    <li class="logo" title="Airtable"><img src="assets/logos/airtable.svg" alt="Airtable" loading="lazy"></li>
+    <li class="logo" title="Atlassian"><img src="assets/logos/atlassian.svg" alt="Atlassian" loading="lazy"></li>
+    <li class="logo" title="Brave Search"><img src="assets/logos/brave-search.png" alt="Brave Search" loading="lazy"></li>
+    <li class="logo" title="Buildkite"><img src="assets/logos/buildkite.svg" alt="Buildkite" loading="lazy"></li>
+    <li class="logo" title="Calendly"><img src="assets/logos/calendly.svg" alt="Calendly" loading="lazy"></li>
+    <li class="logo" title="Canva"><img src="assets/logos/canva.jpg" alt="Canva" loading="lazy" class="full"></li>
+    <li class="logo" title="ClickUp"><img src="assets/logos/clickup.svg" alt="ClickUp" loading="lazy"></li>
+    <li class="logo" title="Cloudflare"><img src="assets/logos/cloudflare.svg" alt="Cloudflare" loading="lazy"></li>
+    <li class="logo" title="Coda"><img src="assets/logos/coda.svg" alt="Coda" loading="lazy" class="full"></li>
+    <li class="logo" title="CoinGecko"><img src="assets/logos/coingecko.png" alt="CoinGecko" loading="lazy"></li>
+    <li class="logo" title="Context7"><img src="assets/logos/context7.png" alt="Context7" loading="lazy" class="full"></li>
+    <li class="logo" title="data.gouv.fr"><img src="assets/logos/datagouv.png" alt="data.gouv.fr" loading="lazy" class="full"></li>
+    <li class="logo" title="DeepWiki"><img src="assets/logos/deepwiki.png" alt="DeepWiki" loading="lazy" class="full"></li>
+    <li class="logo" title="Exa"><img src="assets/logos/exa.svg" alt="Exa" loading="lazy"></li>
+    <li class="logo" title="Fireflies"><img src="assets/logos/fireflies.png" alt="Fireflies" loading="lazy"></li>
+    <li class="logo" title="GitLab"><img src="assets/logos/gitlab.svg" alt="GitLab" loading="lazy"></li>
+    <li class="logo" title="Globalping"><img src="assets/logos/globalping.png" alt="Globalping" loading="lazy"></li>
+    <li class="logo" title="Granola"><img src="assets/logos/granola.png" alt="Granola" loading="lazy" class="full"></li>
+    <li class="logo" title="Hugging Face"><img src="assets/logos/huggingface.png" alt="Hugging Face" loading="lazy"></li>
+    <li class="logo" title="Intercom"><img src="assets/logos/intercom.svg" alt="Intercom" loading="lazy" class="full"></li>
+    <li class="logo" title="Jellyfin"><img src="assets/logos/jellyfin.svg" alt="Jellyfin" loading="lazy"></li>
+    <li class="logo" title="Kiwi.com"><img src="assets/logos/kiwi.png" alt="Kiwi.com" loading="lazy" class="full"></li>
+    <li class="logo" title="Make"><img src="assets/logos/make.svg" alt="Make" loading="lazy"></li>
+    <li class="logo" title="Mem"><img src="assets/logos/mem.png" alt="Mem" loading="lazy" class="full"></li>
+    <li class="logo" title="Microsoft Learn"><img src="assets/logos/microsoft-learn.png" alt="Microsoft Learn" loading="lazy"></li>
+    <li class="logo" title="Miro"><img src="assets/logos/miro.svg" alt="Miro" loading="lazy" class="full"></li>
+    <li class="logo" title="monday.com"><img src="assets/logos/monday.svg" alt="monday.com" loading="lazy"></li>
+    <li class="logo" title="Neon"><img src="assets/logos/neon.svg" alt="Neon" loading="lazy" class="full"></li>
+    <li class="logo" title="Netlify"><img src="assets/logos/netlify.svg" alt="Netlify" loading="lazy"></li>
+    <li class="logo" title="ntfy"><img src="assets/logos/ntfy.svg" alt="ntfy" loading="lazy"></li>
+    <li class="logo" title="PayPal"><img src="assets/logos/paypal.svg" alt="PayPal" loading="lazy"></li>
+    <li class="logo" title="PostHog"><img src="assets/logos/posthog.svg" alt="PostHog" loading="lazy"></li>
+    <li class="logo" title="Readwise"><img src="assets/logos/readwise.png" alt="Readwise" loading="lazy"></li>
+    <li class="logo" title="Semgrep"><img src="assets/logos/semgrep.png" alt="Semgrep" loading="lazy"></li>
+    <li class="logo" title="Sentry"><img src="assets/logos/sentry.svg" alt="Sentry" loading="lazy"></li>
+    <li class="logo" title="Steam"><img src="assets/logos/steam.svg" alt="Steam" loading="lazy"></li>
+    <li class="logo" title="Supabase"><img src="assets/logos/supabase.svg" alt="Supabase" loading="lazy"></li>
+    <li class="logo" title="Tailscale"><img src="assets/logos/tailscale.svg" alt="Tailscale" loading="lazy"></li>
+    <li class="logo" title="TickTick"><img src="assets/logos/ticktick.svg" alt="TickTick" loading="lazy"></li>
+    <li class="logo" title="trivago"><img src="assets/logos/trivago.svg" alt="trivago" loading="lazy"></li>
+    <li class="logo" title="Webflow"><img src="assets/logos/webflow.svg" alt="Webflow" loading="lazy"></li>
+    <li class="logo" title="Wix"><img src="assets/logos/wix.svg" alt="Wix" loading="lazy"></li>
+    <li class="logo" title="WordPress"><img src="assets/logos/wordpress.svg" alt="WordPress" loading="lazy"></li>
+    <li class="logo" title="Zapier"><img src="assets/logos/zapier.svg" alt="Zapier" loading="lazy"></li>
+  </ul>
 </section>
 
 <section id="start" class="section start">
   <div>
-    <p class="kicker reveal">Get started</p>
     <h2 class="reveal">Up in a minute.</h2>
     <p class="sub reveal">With Docker, on any machine. Open <code>localhost:3000</code>: the first account becomes the admin, and a short setup walks you through your AI provider and your first Pok.</p>
-    <p class="reveal"><a class="link" href="https://github.com/open-pokko/open-pokko/blob/main/docs/installation.md">Other ways to install →</a></p>
+    <ul class="facts reveal">
+      <li>Everything lives in one SQLite file on your machine</li>
+      <li>API keys are encrypted, backups run daily</li>
+      <li>No cloud account to create</li>
+    </ul>
+    <p class="reveal"><a class="link" href="https://github.com/open-pokko/open-pokko/blob/main/docs/installation.md">Other ways to install</a></p>
   </div>
   <div class="terminal reveal" id="terminal">
     <div class="titlebar"><i></i><i></i><i></i><span>terminal</span><button type="button" class="copy">Copy</button></div>
@@ -287,14 +273,32 @@
   </div>
 </section>
 
-<section class="outro">
-  <div class="lineup" aria-hidden="true">
-    <span class="pok" data-pok="rox"></span><span class="pok" data-pok="mochi"></span><span class="pok" data-pok="zuzu"></span><span class="pok big" data-pok="pip"></span><span class="pok" data-pok="tora"></span><span class="pok" data-pok="bip"></span><span class="pok" data-pok="nova"></span>
+<section id="family" class="section">
+  <h2 class="reveal">Small pieces, each with one job.</h2>
+  <div class="family reveal">
+    <a class="repo" href="https://github.com/open-pokko/open-pokko"><span class="pok" data-pok="pip" data-look></span><b>Open-Pokko</b><span>The app. Your crew, their memory, their tools.</span><span class="go" aria-hidden="true">↗</span></a>
+    <a class="repo" href="https://github.com/open-pokko/burrow"><span class="pok" data-pok="nori" data-look></span><b>Burrow</b><span>A computer of their own, in a container.</span><span class="go" aria-hidden="true">↗</span></a>
+    <a class="repo" href="https://github.com/open-pokko/nest"><span class="pok" data-pok="white" data-look></span><b>Nest</b><span>The desktop app that lets them work on your computer, within your limits.</span><span class="go" aria-hidden="true">↗</span></a>
+    <a class="repo" href="https://github.com/open-pokko/chirp"><span class="pok" data-pok="chirp" data-look></span><b>Chirp</b><span>A voice and ears, on your own machine.</span><span class="go" aria-hidden="true">↗</span></a>
+    <a class="repo" href="https://github.com/open-pokko/den"><span class="pok" data-pok="kumo" data-look></span><b>Den</b><span>A shared memory, in linked Markdown notes.</span><span class="go" aria-hidden="true">↗</span></a>
+    <a class="repo" href="https://github.com/open-pokko/shop"><span class="pok" data-pok="heart" data-look></span><b>Shop</b><span>Poks made by the community, checked before they move in.</span><span class="go" aria-hidden="true">↗</span></a>
   </div>
+</section>
+
+<section class="outro">
   <h2 class="reveal">Your crew is waiting.</h2>
   <div class="ctas reveal">
-    <a class="pill pill-solid lg" href="#start">Hatch your first Pok <span class="arrow">→</span></a>
+    <a class="pill pill-solid lg" href="#start">Get started</a>
     <a class="pill pill-ghost lg" href="https://github.com/open-pokko/open-pokko/discussions">Join the discussions</a>
+  </div>
+  <div class="lineup" aria-hidden="true">
+    <span class="pok" data-pok="red" data-look></span>
+    <span class="pok" data-pok="mochi" data-look></span>
+    <span class="pok" data-pok="kumo" data-look></span>
+    <span class="pok" data-pok="pip" data-look></span>
+    <span class="pok" data-pok="tora" data-look></span>
+    <span class="pok" data-pok="nori" data-look></span>
+    <span class="pok" data-pok="heart" data-look></span>
   </div>
 </section>
 

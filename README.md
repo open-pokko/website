@@ -10,9 +10,9 @@ Plain HTML, CSS and a little JavaScript: no build step. Open `index.html`, or se
 python3 -m http.server 8000
 ```
 
-The demo scenes, the hatchery and the terminal are animated in `main.js`. GitHub Pages publishes `main` as is.
+The demo scenes, the Pok maker and the terminal live in `main.js`. The chat cards in `assets/cards` are real captures of the app, with made-up data. GitHub Pages publishes `main` as is.
 
-The Pok avatars (`poks.js`) are drawn with Open-Pokko's own avatar code (`web/lib/avatar.ts`). Geist and Geist Mono are by Vercel, under the SIL Open Font License (`assets/fonts/OFL.txt`).
+The Pok shapes, eyes and mouths (`poks.js`) come from Open-Pokko's own avatar code (`web/lib/avatar.ts`). Geist and Geist Mono are by Vercel, under the SIL Open Font License (`assets/fonts/OFL.txt`).
 
 Service logos as in the app (paths from gilbarbara/logos and Simple Icons, CC0); each belongs to its owner.
 

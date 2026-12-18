@@ -1,20 +1,40 @@
-import { POKS } from "./poks.js";
+import { BODIES, COLORS, EYES, MOUTHS } from "./poks.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sleep = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
 const $ = (sel, root = document) => root.querySelector(sel);
 const el = (tag, cls, html) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, html !== undefined ? { innerHTML: html } : {});
 
-// Un Pok, dessiné en SVG en ligne. Les identifiants sont rendus uniques (plusieurs fois la même tête).
+document.documentElement.classList.add("js");
+
+// La bande : forme, couleur, yeux, bouche.
+const CREW = {
+  pip: ["pebble", "#FF6B4A", "capsules", "smile"],
+  mochi: ["hexagon", "#3B82F6", "capsules", "none"],
+  tora: ["cloud", "#F59E0B", "round", "none"],
+  kumo: ["leaf", "#10B981", "capsules", "smile"],
+  nori: ["squircle", "#8B5CF6", "sleepy", "none"],
+  white: ["circle", "#F4F4F5", "sleepy", "none"],
+  green: ["squircle", "#10B981", "capsules", "grin"],
+  violet: ["squircle", "#8B5CF6", "wink", "none"],
+  heart: ["heart", "#EC4899", "round", "smile"],
+  red: ["circle", "#EF4444", "cyclops", "none"],
+  cyan: ["circle", "#06B6D4", "dots", "none"],
+  chirp: ["drop", "#06B6D4", "capsules", "o"],
+};
+
+// Un Pok : une forme pleine, le visage découpé dedans. `turn` va de -1 (regarde à gauche) à 1 (à droite).
 let uid = 0;
-function pok(name) {
-  const n = ++uid;
-  return POKS[name].replace(/(id="|url\(#)([a-z0-9]+)/g, `$1$2_${n}`);
+const gaze = ([x, y], turn = 1, tilt = 0) => `translate(${(20 + (x - 20) * turn).toFixed(2)} ${(y + tilt).toFixed(2)}) rotate(${(-8 * turn).toFixed(1)})`;
+function draw([shape, color, eyes, mouth]) {
+  const id = `pok${++uid}`;
+  const { d, eye } = BODIES[shape];
+  return `<svg viewBox="0 0 40 40"><mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="60" height="60"><path fill="#fff" d="M-10-10h60v60h-60z"/><g class="gaze" data-eye="${eye}" transform="${gaze(eye)}" fill="#000" stroke="#000">${EYES[eyes]}${MOUTHS[mouth]}</g></mask><path d="${d}" fill="${color}" mask="url(#${id})"/></svg>`;
 }
 function paint(root = document) {
   for (const node of root.querySelectorAll("[data-pok]")) {
     if (node.dataset.done) continue;
-    node.innerHTML = pok(node.dataset.pok);
+    node.innerHTML = draw(CREW[node.dataset.pok]);
     node.style.setProperty("--blink", `${-Math.random() * 5}s`);
     node.dataset.done = "1";
   }
@@ -22,41 +42,41 @@ function paint(root = document) {
 const face = (name) => `<span class="pok" data-pok="${name}"></span>`;
 paint();
 
+// Les Poks à l'écran suivent la souris du regard, et sautent quand on les touche.
+const lookers = new Map();
+const onScreen = new IntersectionObserver((entries) => {
+  for (const e of entries) e.isIntersecting ? lookers.set(e.target, lookers.get(e.target) ?? { turn: 1, tilt: 0 }) : lookers.delete(e.target);
+});
+document.querySelectorAll("[data-look], #hatched").forEach((n) => onScreen.observe(n));
+if (!reduced && matchMedia("(hover: hover)").matches) {
+  const clamp = (v) => Math.max(-1, Math.min(1, v));
+  let mouse = null, frame = 0;
+  const follow = () => {
+    frame = 0;
+    let moving = false;
+    const boxes = [...lookers.keys()].map((n) => n.getBoundingClientRect());
+    [...lookers].forEach(([node, now], i) => {
+      const turn = clamp((mouse.x - boxes[i].left - boxes[i].width / 2) / 260);
+      const tilt = clamp((mouse.y - boxes[i].top - boxes[i].height / 2) / 260) * 2.4;
+      if (Math.abs(turn - now.turn) + Math.abs(tilt - now.tilt) < 0.01) return;
+      now.turn += (turn - now.turn) * 0.16; now.tilt += (tilt - now.tilt) * 0.16; moving = true;
+      const g = $(".gaze", node);
+      g?.setAttribute("transform", gaze(g.dataset.eye.split(",").map(Number), now.turn, now.tilt));
+    });
+    if (moving) frame = requestAnimationFrame(follow);
+  };
+  addEventListener("pointermove", (e) => { mouse = { x: e.clientX, y: e.clientY }; frame ||= requestAnimationFrame(follow); }, { passive: true });
+}
+const hop = (node) => { node.classList.remove("hop"); void node.offsetWidth; node.classList.add("hop"); };
+$(".crowd").addEventListener("pointerdown", (e) => { const node = e.target.closest(".pok"); if (node) hop(node); });
+
 // Apparition au défilement, barre du haut.
 const seen = new IntersectionObserver((entries) => {
   for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
 }, { threshold: 0.12 });
 for (const node of document.querySelectorAll(".reveal")) seen.observe(node);
-document.querySelectorAll(".tile").forEach((tile, i) => tile.style.setProperty("--i", i));
-for (const group of [".bento .card", ".family .repo"]) document.querySelectorAll(group).forEach((n, i) => n.style.setProperty("--delay", `${(i % 3) * 0.08}s`));
 const nav = $(".nav");
 addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), { passive: true });
-
-// La lumière suit la souris sur les cartes.
-for (const card of document.querySelectorAll(".card")) {
-  card.addEventListener("pointermove", (e) => {
-    const r = card.getBoundingClientRect();
-    card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    card.style.setProperty("--my", `${e.clientY - r.top}px`);
-  });
-}
-
-// Le défilé des services.
-const SERVICES = [
-  ["github.png", "GitHub"], ["notion.png", "Notion"], ["google-calendar.png", "Google Calendar"], ["gmail.png", "Gmail"], ["slack.svg", "Slack"],
-  ["linear.jpg", "Linear", true], ["todoist.svg", "Todoist", true], ["trello.svg", "Trello", true], ["home-assistant.svg", "Home Assistant"], ["tailscale.svg", "Tailscale"],
-  ["google-drive.png", "Google Drive"], ["zapier.svg", "Zapier"], ["stripe.svg", "Stripe"], ["sentry.svg", "Sentry"], ["vercel.svg", "Vercel"],
-  ["canva.jpg", "Canva", true], ["miro.svg", "Miro", true], ["airtable.svg", "Airtable"], ["jellyfin.svg", "Jellyfin"], ["steam.svg", "Steam"],
-  ["ntfy.svg", "ntfy"], ["cloudflare.svg", "Cloudflare"], ["supabase.svg", "Supabase"], ["huggingface.png", "Hugging Face"],
-];
-const track = $(".track");
-for (const round of [0, 1]) {
-  for (const [file, name, full] of SERVICES) {
-    const item = el("span", "logo", `<img src="assets/logos/${file}" alt="" loading="lazy"${full ? ' class="full"' : ""}>${name}`);
-    if (round) item.setAttribute("aria-hidden", "true");
-    track.append(item);
-  }
-}
 
 // ── La scène : l'app rejouée ──────────────────────────────
 const stage = $("#stage");
@@ -69,6 +89,9 @@ const page = $(".page", stage);
 const cursor = $(".cursor", stage);
 const tabs = [...stage.querySelectorAll(".scenes button")];
 let run = 0;
+// Attendre dans une scène ; si on en a lancé une autre entre-temps, celle-ci s'arrête net.
+const STOP = Symbol("stop");
+const pace = async (id, ms) => { await sleep(ms); if (id !== run) throw STOP; };
 
 // Le fil garde ce qui tient : les plus anciens messages sortent par le haut.
 const fit = () => { const top = msgs.getBoundingClientRect().top + 6; while (msgs.children.length > 1 && msgs.firstElementChild.getBoundingClientRect().top < top) msgs.firstElementChild.remove(); };
@@ -84,11 +107,11 @@ const select = (who) => stage.querySelectorAll(".item").forEach((i) => i.classLi
 
 async function type(text, id) {
   typed.classList.add("typing");
-  for (const ch of text) { if (id !== run) return; typed.textContent += ch; await sleep(24); }
+  for (const ch of text) { if (id !== run) return; typed.textContent += ch; await pace(id, 24); }
   composer.classList.add("ready");
-  await sleep(350);
+  await pace(id, 350);
   composer.classList.add("sent");
-  await sleep(150);
+  await pace(id, 150);
   typed.textContent = "";
   typed.classList.remove("typing");
   composer.classList.remove("ready", "sent");
@@ -96,7 +119,7 @@ async function type(text, id) {
 }
 async function think(label, ms, id) {
   const node = add(el("div", "thinking", `<span class="shimmer">${label}</span>`));
-  await sleep(ms);
+  await pace(id, ms);
   if (id === run) node.remove();
 }
 async function tools(lines, id) {
@@ -106,7 +129,7 @@ async function tools(lines, id) {
     const li = el("li", "", `<span class="tick spin"></span><b>${name}</b>`);
     list.append(li);
     paint(list);
-    await sleep(850);
+    await pace(id, 850);
     $(".tick", li).className = "tick done";
     li.insertAdjacentHTML("beforeend", `<span>→</span>${result}`);
     paint(list);
@@ -118,18 +141,18 @@ async function say(who, html, id, name) {
   // Mot à mot pour le texte ; un élément (mention) arrive d'un bloc.
   const source = el("span", "", html);
   for (const child of [...source.childNodes]) {
-    if (child.nodeType !== Node.TEXT_NODE) { words.append(child); paint(words); await sleep(60); continue; }
-    for (const part of child.textContent.split(/(\s+)/)) { if (id !== run) return; words.append(part); fit(); await sleep(part.trim() ? 38 : 0); }
+    if (child.nodeType !== Node.TEXT_NODE) { words.append(child); paint(words); await pace(id, 60); continue; }
+    for (const part of child.textContent.split(/(\s+)/)) { if (id !== run) return; words.append(part); fit(); await pace(id, part.trim() ? 38 : 0); }
   }
 }
 const moveTo = (x, y) => { cursor.style.left = `${x}%`; cursor.style.top = `${y}%`; };
-async function click() { cursor.classList.add("click"); await sleep(160); cursor.classList.remove("click"); }
+async function click(id) { cursor.classList.add("click"); await pace(id, 160); cursor.classList.remove("click"); }
 
 const SCENES = [
   // 1. Une demande, des outils, une réponse, une validation.
   async (id) => {
     select("pip"); state.textContent = "";
-    await sleep(600);
+    await pace(id, 600);
     await type("Find a cheap weekend in Lisbon in March, and ask Mochi about the weather.", id);
     busy("pip", "Thinking…"); state.textContent = "Working…";
     await think("Thinking…", 1100, id);
@@ -137,54 +160,54 @@ const SCENES = [
     await tools([["Web search", "<span>12 results</span>"], ["Ask a Pok", `${face("mochi")}<span>Mochi</span>`], ["Open a page", '<span>flights.example</span>']], id);
     busy("mochi");
     await say("pip", `Three flights under €120, 14–16 March. <span class="mention">${face("mochi")}Mochi</span> says 18 °C and sunny. Want a reminder to book on Friday?`, id);
-    await sleep(600);
+    await pace(id, 600);
     const card = add(el("div", "approval", '<div><b>Create a reminder</b><span>Friday · 9:00 · “Book the Lisbon flights”</span></div><span class="btn yes">Allow</span><span class="btn">Refuse</span>'));
     state.textContent = "Waiting for you";
-    await sleep(1600);
+    await pace(id, 1600);
     const yes = $(".btn.yes", card);
-    yes.classList.add("pressed"); await sleep(180); yes.classList.remove("pressed");
+    yes.classList.add("pressed"); await pace(id, 180); yes.classList.remove("pressed");
     card.classList.add("ok");
     card.querySelectorAll(".btn").forEach((b) => b.remove());
     card.insertAdjacentHTML("beforeend", '<span class="done">✓ Done</span>');
     busy("pip"); state.textContent = "";
-    await sleep(2400);
+    await pace(id, 2400);
   },
   // 2. Un débat, un vote.
   async (id) => {
     select("pip"); state.textContent = "";
-    await sleep(500);
+    await pace(id, 500);
     await type("Lisbon or Porto for the team offsite? Ask the crew and vote.", id);
-    add(el("div", "sep", `Debate with ${face("mochi")} Mochi, ${face("tora")} Tora and ${face("zuzu")} Zuzu`));
+    add(el("div", "sep", `Debate with ${face("mochi")} Mochi, ${face("tora")} Tora and ${face("kumo")} Kumo`));
     for (const [who, name, text] of [
       ["mochi", "Mochi", "Lisbon: direct flights from everywhere, and 18 °C."],
       ["tora", "Tora", "Porto is half the price for the venue, though."],
-      ["zuzu", "Zuzu", "Lisbon. Easier for the two people coming from Berlin."],
+      ["kumo", "Kumo", "Lisbon. Easier for the two people coming from Berlin."],
     ]) {
       if (id !== run) return;
       busy(who, "Typing…");
-      await sleep(700);
+      await pace(id, 700);
       await say(who, text, id, name);
       busy(who);
-      await sleep(350);
+      await pace(id, 350);
     }
     const vote = add(el("div", "vote", '<b>Crew vote</b><div class="bar win"><span>Lisbon</span><i></i><span>3</span></div><div class="bar"><span>Porto</span><i></i><span>1</span></div>'));
-    await sleep(200);
+    await pace(id, 200);
     const bars = vote.querySelectorAll(".bar i");
     bars[0].style.setProperty("--w", "75%"); bars[1].style.setProperty("--w", "25%");
-    await sleep(1500);
-    await say("pip", "Lisbon wins, 3 to 1. I've added it to the agenda.", id);
-    await sleep(2600);
+    await pace(id, 1500);
+    await say("pip", "Lisbon wins, 3 to 1. I've added it to the calendar.", id);
+    await pace(id, 2600);
   },
   // 3. Son ordinateur : se connecter, télécharger, rendre le fichier.
   async (id) => {
     select("pip"); state.textContent = "";
     page.innerHTML = '<h4>Sign in</h4><div class="field" data-f="email"></div><div class="field pw" data-f="pw"></div><div class="go">Continue</div><span class="hint">energy.example</span>';
     moveTo(70, 80);
-    await sleep(500);
+    await pace(id, 500);
     await type("Get my March invoice from my energy account.", id);
     app.classList.add("with-screen");
     busy("pip", "On its computer…"); state.textContent = "Working…";
-    await sleep(900);
+    await pace(id, 900);
     const list = add(el("ul", "tools"));
     const step = async (name, work) => {
       const li = el("li", "", `<span class="tick spin"></span><b>${name}</b>`);
@@ -195,24 +218,24 @@ const SCENES = [
     };
     await step("Sign in", async () => {
       const email = $('[data-f="email"]', page);
-      moveTo(40, 33); await sleep(900); await click(); email.classList.add("focus");
-      for (const ch of "you@example.com") { if (id !== run) return ""; email.textContent += ch; await sleep(40); }
+      moveTo(40, 33); await pace(id, 900); await click(id); email.classList.add("focus");
+      for (const ch of "you@example.com") { if (id !== run) return ""; email.textContent += ch; await pace(id, 40); }
       email.classList.remove("focus");
       const pw = $('[data-f="pw"]', page);
-      moveTo(40, 45); await sleep(700); await click(); pw.classList.add("focus");
-      for (let i = 0; i < 10; i++) { pw.textContent += "•"; await sleep(45); }
+      moveTo(40, 45); await pace(id, 700); await click(id); pw.classList.add("focus");
+      for (let i = 0; i < 10; i++) { pw.textContent += "•"; await pace(id, 45); }
       pw.classList.remove("focus");
-      moveTo(40, 57); await sleep(700); await click();
+      moveTo(40, 57); await pace(id, 700); await click(id);
       return '<span class="chip">approve <b>42</b> on your phone</span>';
     });
-    await sleep(1100);
+    await pace(id, 1100);
     page.innerHTML = '<h4>Invoices</h4><div class="rowline"><span>March 2026</span><a>Download</a></div><div class="rowline"><span>February 2026</span><a>Download</a></div><div class="rowline"><span>January 2026</span><a>Download</a></div>';
-    await step("Find the invoice", async () => { await sleep(700); return "<span>March 2026</span>"; });
-    await step("Download", async () => { moveTo(84, 26); await sleep(900); await click(); await sleep(500); return "<span>invoice-march.pdf</span>"; });
+    await step("Find the invoice", async () => { await pace(id, 700); return "<span>March 2026</span>"; });
+    await step("Download", async () => { moveTo(84, 26); await pace(id, 900); await click(id); await pace(id, 500); return "<span>invoice-march.pdf</span>"; });
     await say("pip", "Here's your March invoice: €64.20, due on the 28th.", id);
     add(el("div", "file", "invoice-march.pdf · 84 KB"));
     busy("pip"); state.textContent = "";
-    await sleep(2800);
+    await pace(id, 2800);
   },
 ];
 
@@ -224,40 +247,49 @@ async function play(index) {
   msgs.innerHTML = ""; typed.textContent = ""; app.classList.remove("with-screen");
   stage.querySelectorAll(".item").forEach((i) => { i.classList.remove("busy"); if (i.dataset.prev) $(".status", i).textContent = i.dataset.prev; delete i.dataset.prev; });
   const started = Date.now();
-  await SCENES[index](id);
-  if (id !== run) return;
+  try { await SCENES[index](id); } catch (e) { if (e === STOP) return; throw e; }
   // Chaque scène dure le temps de sa barre, puis la suivante commence.
   await sleep(Math.max(0, 16000 - (Date.now() - started)));
   if (id === run) play((index + 1) % SCENES.length);
 }
 tabs.forEach((t, i) => t.addEventListener("click", () => play(i)));
 // La scène démarre quand on la voit.
-const watch = new IntersectionObserver((e) => { if (e[0].isIntersecting) { watch.disconnect(); play(0); } }, { threshold: 0.25 });
+const watch = new IntersectionObserver((e) => { if (e[0].isIntersecting) { watch.disconnect(); if (!run) play(0); } }, { threshold: 0.25 });
 watch.observe(stage);
 
-// ── Éclosion : une tête, un nom, un métier ───────────────
-const HATCH = [
-  ["pip", "Pip", "Assistant"], ["h1", "Momo", "Researcher"], ["h4", "Juno", "Coach"], ["h2", "Basil", "Chef"], ["h7", "Pixel", "Developer"],
-  ["h5", "Fern", "Gardener"], ["h9", "Ada", "Teacher"], ["bip", "Bip", "Sysadmin"], ["h3", "Lulu", "Assistant"], ["h10", "Rex", "Researcher"],
-];
+// ── L'atelier : composer un Pok ─────────────────────────
+const NAMES = ["Pip", "Momo", "Juno", "Basil", "Pixel", "Fern", "Ada", "Lulu", "Rex", "Olive", "Miso", "Zig"];
+const CHOICES = { shape: Object.keys(BODIES), color: COLORS, eyes: Object.keys(EYES), mouth: Object.keys(MOUTHS) };
+const PARTS = Object.keys(CHOICES);
+const mine = { shape: "pebble", color: "#FF6B4A", eyes: "capsules", mouth: "smile" };
 const hatched = $("#hatched");
-const roles = [...document.querySelectorAll(".roles span")];
-let h = 0;
-async function hatchNext() {
-  const [key, name, role] = HATCH[h % HATCH.length];
-  hatched.classList.add("out");
-  await sleep(300);
-  hatched.innerHTML = pok(key);
-  const color = (POKS[key].match(/fill="(#[0-9A-Fa-f]{6})"/) ?? [])[1] ?? "#8B5CF6";
-  $(".egg").style.setProperty("--c", color);
-  $("#hatched-name").textContent = name;
-  $("#hatched-role").textContent = role;
-  roles.forEach((r) => { const on = r.textContent === role; r.classList.toggle("on", on); r.style.setProperty("--c", color); });
-  hatched.classList.remove("out");
-  h++;
+const icon = {
+  shape: (v) => `<svg viewBox="0 0 40 40"><path d="${BODIES[v].d}"/></svg>`,
+  eyes: (v) => `<svg viewBox="-8 -8 16 16">${EYES[v]}</svg>`,
+  mouth: (v) => (v === "none" ? '<svg viewBox="-8 -8 16 16"><path d="M-3 3l6-6" stroke-width="1.6" stroke-linecap="round"/></svg>' : `<svg viewBox="-4 1 8 8">${MOUTHS[v]}</svg>`),
+  color: () => "",
+};
+function show() {
+  hatched.innerHTML = draw(PARTS.map((part) => mine[part]));
+  for (const b of document.querySelectorAll("[data-pick] button")) b.setAttribute("aria-pressed", String(mine[b.parentNode.dataset.pick] === b.value));
+  hop(hatched);
 }
-hatchNext();
-if (!reduced) setInterval(hatchNext, 2200);
+for (const part of PARTS) {
+  for (const value of CHOICES[part]) {
+    const b = Object.assign(el("button", "", icon[part](value)), { type: "button", value, title: value });
+    b.setAttribute("aria-label", value);
+    if (part === "color") b.style.setProperty("--c", value);
+    b.addEventListener("click", () => { mine[part] = value; show(); });
+    $(`[data-pick="${part}"]`).append(b);
+  }
+}
+const other = (list, now) => { const rest = list.filter((v) => v !== now); return rest[Math.floor(Math.random() * rest.length)]; };
+$("#shuffle").addEventListener("click", () => {
+  for (const part of PARTS) mine[part] = other(CHOICES[part], mine[part]);
+  $("#hatched-name").textContent = other(NAMES, $("#hatched-name").textContent);
+  show();
+});
+show();
 
 // ── Le terminal ──────────────────────────────────────────
 const COMMANDS = ["git clone https://github.com/open-pokko/open-pokko.git", "cd open-pokko", "docker compose up -d"];
