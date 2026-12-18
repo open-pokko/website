@@ -89,7 +89,7 @@ code { font-family: var(--mono); font-size: .92em; background: var(--surface); b
 .titlebar { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; background: var(--sidebar); border-bottom: 1px solid var(--border); font: 12px var(--mono); color: var(--muted); }
 .titlebar i { width: 11px; height: 11px; border-radius: 50%; background: #2A2A30; }
 .titlebar span { margin-left: 10px; }
-.app { display: grid; grid-template-columns: 232px 1fr 0; height: 540px; transition: grid-template-columns .7s var(--ease); }
+.app { display: grid; grid-template: minmax(0, 1fr) / 232px 1fr 0; height: 630px; transition: grid-template-columns .7s var(--ease); }
 .app.with-screen { grid-template-columns: 232px 1fr 400px; }
 .roster { background: var(--sidebar); border-right: 1px solid var(--border); padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; }
 .search { margin: 0 4px 10px; padding: 7px 12px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 13px; }

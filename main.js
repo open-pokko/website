@@ -248,6 +248,7 @@ async function play(index) {
   stage.querySelectorAll(".item").forEach((i) => { i.classList.remove("busy"); if (i.dataset.prev) $(".status", i).textContent = i.dataset.prev; delete i.dataset.prev; });
   const started = Date.now();
   try { await SCENES[index](id); } catch (e) { if (e === STOP) return; throw e; }
+  if (reduced) return; // Sans animation, la scène choisie reste affichée.
   // Chaque scène dure le temps de sa barre, puis la suivante commence.
   await sleep(Math.max(0, 16000 - (Date.now() - started)));
   if (id === run) play((index + 1) % SCENES.length);
