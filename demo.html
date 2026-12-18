@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" class="dark h-full antialiased">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Open-Pokko demo</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="demo/app.css">
+<style>
+  @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; }
+  :root { --font-geist: "Geist"; --font-geist-mono: "Geist Mono"; --background: #0B0B0D; }
+  /* Arrivé en haut ou en bas d'une liste, c'est la page du site qui défile. */
+  * { overscroll-behavior-y: auto !important; }
+</style>
+<script type="module" src="demo/app.js"></script>
+</head>
+<!-- L'app d'Open-Pokko, telle quelle, avec un faux serveur (cards/demo.tsx). Elle s'affiche en haut de index.html. -->
+<body class="h-full"><div id="app"></div></body>
+</html>

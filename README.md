@@ -10,7 +10,12 @@ Plain HTML, CSS and a little JavaScript: no build step for the page itself. Open
 python3 -m http.server 8000
 ```
 
-The demo scenes, the Pok maker and the terminal live in `main.js`. The chat cards are the app's own React components, bundled into `cards.js` with made-up data. To refresh them after a change in the app, clone `open-pokko` next to this repository, run `npm install` in its `web` folder, then:
+What you see of the app is the app itself, running in the page with made-up data:
+
+- `demo.html`, in the frame at the top, is the whole app. `cards/server.ts` answers in place of its server, in memory: nothing leaves the page.
+- The chat cards, the team tiles and the Pok maker are its own React components (`cards/entry.tsx`).
+
+Both are bundled into `demo/`. To refresh them after a change in the app, clone `open-pokko` next to this repository, run `npm install` in its `web` folder, then:
 
 ```bash
 cd cards && npm install && npm run build

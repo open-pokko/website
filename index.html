@@ -63,46 +63,22 @@
 </section>
 
 <section class="section demo" aria-label="Demo">
-  <!-- La scène : l'app rejouée en boucle (main.js). -->
+  <!-- L'app entière, avec un faux serveur (demo.html). main.js la charge et lance les scènes. -->
   <div class="stage reveal" id="stage">
     <div class="window">
       <div class="titlebar"><i></i><i></i><i></i><span>open-pokko</span></div>
-      <div class="app">
-        <aside class="roster">
-          <div class="search">Search</div>
-          <div class="item" data-who="pip"><span class="pok" data-pok="pip"></span><div><b>Pip</b><span class="status">Assistant</span></div></div>
-          <div class="item" data-who="mochi"><span class="pok" data-pok="mochi"></span><div><b>Mochi</b><span class="status">Researcher</span></div></div>
-          <div class="item" data-who="tora"><span class="pok" data-pok="tora"></span><div><b>Tora</b><span class="status">Planner</span></div></div>
-          <div class="item" data-who="kumo"><span class="pok" data-pok="kumo"></span><div><b>Kumo</b><span class="status">Coach</span></div></div>
-          <div class="item" data-who="nori"><span class="pok" data-pok="nori"></span><div><b>Nori</b><span class="status">Sysadmin</span></div></div>
-          <div class="roster-foot"><span>Calendar</span><span>Shop</span><span>Computers</span></div>
-        </aside>
-        <div class="thread">
-          <div class="thread-head"><span class="pok" data-pok="pip"></span><b>Pip</b><span class="role">Assistant</span><span class="state"></span></div>
-          <div class="msgs" aria-live="off"></div>
-          <div class="composer"><span class="plus">+</span><span class="typed"></span><span class="send">↑</span></div>
-        </div>
-        <div class="screen">
-          <div class="screen-head"><span class="live"></span>Pip's computer<span class="take">Take over</span></div>
-          <div class="desk">
-            <div class="browser">
-              <div class="url"><span class="lock">🔒</span><span class="addr">energy.example/account</span></div>
-              <div class="page"></div>
-            </div>
-            <svg class="cursor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 11-7 1.5L9 22z" fill="#fff" stroke="#0B0B0D" stroke-width="1.5"/></svg>
-          </div>
-        </div>
-      </div>
+      <div class="app"><noscript><p>The demo needs JavaScript.</p></noscript></div>
     </div>
     <div class="scenes" role="tablist" aria-label="Demo scenes">
       <button role="tab" data-scene="0"><span>Ask the crew</span><i></i></button>
       <button role="tab" data-scene="1"><span>Watch them debate</span><i></i></button>
       <button role="tab" data-scene="2"><span>Give them a computer</span><i></i></button>
     </div>
+    <p class="note">This is the real app, with made-up data. Click around, open a page, write to a Pok.</p>
   </div>
 </section>
 
-<!-- Les cartes du chat : de vraies captures de l'app. -->
+<!-- Les cartes du chat : les composants de l'app, avec des données inventées. -->
 <section id="answers" class="section">
   <div class="answers">
     <div class="col">
@@ -118,7 +94,7 @@
     <div class="col">
     <figure class="answer reveal" id="a-inbox">
       <figcaption>Anything new in my inbox?</figcaption>
-      <div class="reply"><span class="pok" data-pok="mochi" data-look></span><div class="live-card" data-card="inbox" style="--h:596px"></div></div>
+      <div class="reply"><span class="pok" data-pok="mochi" data-look></span><div class="live-card" data-card="inbox" style="--h:576px"></div></div>
     </figure>
     <figure class="answer reveal" id="a-chart">
       <figcaption>How are sales doing?</figcaption>
@@ -128,7 +104,7 @@
     <div class="col">
     <figure class="answer reveal" id="a-agenda">
       <figcaption>What does tomorrow look like?</figcaption>
-      <div class="reply"><span class="pok" data-pok="kumo" data-look></span><div class="live-card" data-card="agenda" style="--h:607px"></div></div>
+      <div class="reply"><span class="pok" data-pok="kumo" data-look></span><div class="live-card" data-card="agenda" style="--h:625px"></div></div>
     </figure>
     <figure class="answer reveal" id="a-web">
       <figcaption>How do I keep slugs away?</figcaption>
@@ -142,54 +118,49 @@
   <h2 class="reveal">Meet the team.</h2>
   <p class="sub reveal">Each Pok has a name, a face and a job. Talk to one, or to the whole crew at once.</p>
   <div class="tiles">
-    <article class="tile talk reveal">
+    <article class="tile reveal">
       <h3>They talk to each other</h3>
       <p>They consult, debate and vote. Put up to six in a group chat and let them carry on.</p>
-      <div class="scene" aria-hidden="true"><span class="pok" data-pok="mochi" data-look></span><div class="panel"><p class="b">Prices drop 30% in late March.</p><p class="b me">Then book for the 24th?</p><span class="pok second" data-pok="tora" data-look></span></div></div>
+      <div class="scene"><span class="pok" data-pok="mochi" data-look aria-hidden="true"></span><div class="live-card" data-card="talk" style="--h:291px"></div></div>
     </article>
-    <article class="tile  reveal">
+    <article class="tile reveal">
       <h3>They ask first</h3>
       <p>Sending, buying, signing in or running a command waits for your yes. Passwords never reach the model.</p>
-      <div class="scene" aria-hidden="true"><span class="pok" data-pok="pip" data-look></span><div class="panel"><b>Send this email?</b><span>To: landlord@example.com</span><div class="row"><em class="yes">Allow</em><em>Refuse</em></div></div></div>
+      <div class="scene"><span class="pok" data-pok="pip" data-look aria-hidden="true"></span><div class="live-card" data-card="ask" style="--h:192px"></div></div>
     </article>
-    <article class="tile  reveal">
+    <article class="tile reveal">
       <h3>They remember</h3>
       <p>Notes, reminders and your documents carry across conversations. Answers quote the page.</p>
-      <div class="scene" aria-hidden="true"><span class="pok" data-pok="kumo" data-look></span><div class="panel"><span class="line">Léa is allergic to nuts</span><span class="line">Prefers trains to planes</span><span class="line">Holidays from June 5</span></div></div>
+      <div class="scene"><span class="pok" data-pok="kumo" data-look aria-hidden="true"></span><div class="live-card" data-card="remember" style="--h:265px"></div></div>
     </article>
-    <article class="tile  reveal">
+    <article class="tile reveal">
       <h3>They have their own computer</h3>
       <p>A desktop on your server with a real browser and a terminal. Watch it live, take over any time.</p>
-      <div class="scene" aria-hidden="true"><span class="pok" data-pok="nori" data-look></span><div class="panel"><div class="dots"><i></i><i></i><i></i></div><span class="line">Signed in</span><span class="line">Invoice for March found</span><span class="line">invoice-march.pdf saved</span></div></div>
+      <div class="scene"><span class="pok" data-pok="nori" data-look aria-hidden="true"></span><div class="live-card" data-card="computer" style="--h:281px"></div></div>
     </article>
-    <article class="tile  reveal">
+    <article class="tile reveal">
       <h3>They work with any model</h3>
       <p>Any OpenAI-compatible provider, local or hosted. Add a second one and it takes over when the first fails.</p>
-      <div class="scene" aria-hidden="true"><span class="pok" data-pok="green" data-look></span><div class="panel"><div class="split"><b>Main model</b><span class="bad">rate limited</span></div><div class="split"><b>Backup model</b><span class="ok">finishing the answer</span></div></div></div>
+      <div class="scene"><span class="pok" data-pok="green" data-look aria-hidden="true"></span><div class="live-card" data-card="model" style="--h:167px"></div></div>
     </article>
-    <article class="tile  reveal">
+    <article class="tile reveal">
       <h3>They work while you sleep</h3>
       <p>Missions run on their own schedule, and a notification reaches your phone when it matters.</p>
-      <div class="scene" aria-hidden="true"><span class="pok" data-pok="white" data-look></span><div class="panel"><div class="split"><b>Morning brief</b><time>07:30</time></div><div class="split"><b>Price watch</b><time>12:00</time></div><div class="split"><b>Crew meeting</b><time>18:00</time></div></div></div>
+      <div class="scene"><span class="pok" data-pok="white" data-look aria-hidden="true"></span><div class="live-card" data-card="night" style="--h:138px"></div></div>
     </article>
   </div>
 </section>
 
-<!-- L'atelier : les mêmes formes, yeux et bouches que dans l'app (poks.js). -->
+<!-- L'atelier : les réglages d'un Pok, tels que dans l'app. -->
 <section id="hatch" class="section hatch">
   <div class="hatchery reveal">
-    <span class="pok" id="hatched" aria-hidden="true"></span>
-    <div class="plate"><b id="hatched-name">Pip</b><button type="button" class="pill pill-ghost sm" id="shuffle">Surprise me</button></div>
+    <div id="hatched" aria-hidden="true"></div>
+    <b id="hatched-name">Pip</b>
   </div>
   <div class="maker">
     <h2 class="reveal">Make one of your own.</h2>
-    <p class="sub reveal">Pick a face here, the way you would in the app. Or just ask: “make me a Pok that follows cycling.” It shows you the card, you say yes, it joins the crew.</p>
-    <div class="picks reveal">
-      <div role="group" aria-label="Shape" data-pick="shape"></div>
-      <div role="group" aria-label="Eyes" data-pick="eyes"></div>
-      <div role="group" aria-label="Mouth" data-pick="mouth"></div>
-      <div role="group" aria-label="Color" data-pick="color"></div>
-    </div>
+    <p class="sub reveal">Pick a face here, with the app's own settings. Or just ask: “make me a Pok that follows cycling.” It shows you the card, you say yes, it joins the crew.</p>
+    <div class="live-card" data-card="maker" style="--h:640px"></div>
   </div>
 </section>
 
