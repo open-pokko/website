@@ -258,6 +258,18 @@ tabs.forEach((t, i) => t.addEventListener("click", () => play(i)));
 const watch = new IntersectionObserver((e) => { if (e[0].isIntersecting) { watch.disconnect(); if (!run) play(0); } }, { threshold: 0.25 });
 watch.observe(stage);
 
+// ── Les cartes du chat : les composants de l'app (cards.js), chargés à l'approche ──
+const near = new IntersectionObserver(async (entries) => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting) continue;
+    near.unobserve(target);
+    const { mount } = await import("./cards.js");
+    mount(target);
+    target.classList.add("on");
+  }
+}, { rootMargin: "300px" });
+document.querySelectorAll("[data-card]").forEach((n) => near.observe(n));
+
 // ── L'atelier : composer un Pok ─────────────────────────
 const NAMES = ["Pip", "Momo", "Juno", "Basil", "Pixel", "Fern", "Ada", "Lulu", "Rex", "Olive", "Miso", "Zig"];
 const CHOICES = { shape: Object.keys(BODIES), color: COLORS, eyes: Object.keys(EYES), mouth: Object.keys(MOUTHS) };
