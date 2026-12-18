@@ -135,8 +135,10 @@ code { font-family: var(--mono); font-size: .92em; background: var(--surface); b
 /* Un message n'a pas de cadre à lui : celui de la conversation l'entoure. */
 .scene :is([data-card="talk"], [data-card="remember"], [data-card="model"]) { padding: 16px 18px; border: 1px solid var(--border); background: var(--canvas); }
 /* La demande tranchée laisse une ligne : la carte garde sa place devant le Pok. */
-.scene [data-card="ask"] { display: grid; align-items: center; min-height: var(--h); background: var(--canvas); }
+.scene [data-card="ask"] { display: grid; align-items: center; min-height: var(--h); background: none; }
+.scene:has(> [data-card="ask"]) { padding-top: 20px; }
 .js .scene .live-card:not(.on) { background: var(--canvas); }
+.js .scene [data-card="ask"]:not(.on) { background: none; }
 
 /* L'atelier */
 .hatch { display: grid; grid-template-columns: 1fr 1.2fr; align-items: start; gap: 64px; }

@@ -45,8 +45,8 @@ function Ask() {
     const back = setTimeout(() => setStatus("pending"), 4500);
     return () => clearTimeout(back);
   }, [status]);
-  const details = [["To", "landlord@example.com"], ["Subject", "The boiler is cold again"]];
-  return <ApprovalCard approval={{ id: "a", tool: "mail_send", title: "Send this email", details, input: {}, status, result: status === "approved" ? "Email sent to landlord@example.com" : "Nothing was sent" }} onDecide={async (_: string, yes: boolean) => setStatus(yes ? "approved" : "rejected")} />;
+  const [input, setInput] = useState({ to: "landlord@example.com", subject: "The boiler is cold again", body: "No hot water since this morning. Could you send someone this week?" });
+  return <ApprovalCard agent={pip} approval={{ id: "a", tool: "mail__send", title: "Send this email", details: Object.entries(input), input, status, result: status === "approved" ? `Email sent to ${input.to}` : "Nothing was sent" }} onDecide={async (_: string, yes: boolean, edits?: any) => { if (edits) setInput(edits); setStatus(yes ? "approved" : "rejected"); }} />;
 }
 
 const NIGHT = [
