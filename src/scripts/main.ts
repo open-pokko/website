@@ -1,6 +1,6 @@
 // Ce qui anime la page. Rien ici n'est nécessaire pour la lire : tout arrive en plus, au fur et à mesure.
 import { demo } from "./app-window";
-import { glaze } from "./glass";
+import { glaze, settle } from "./glass";
 import { shine } from "./light";
 import { minis } from "./minis";
 import { terminal } from "./terminal";
@@ -9,13 +9,11 @@ const BASE = import.meta.env.BASE_URL;
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Apparition au défilement. Ce qui est déjà à l'écran ne bouge pas.
+// Apparition au défilement. L'ouverture n'en a pas : elle est là tout de suite.
 const seen = new IntersectionObserver((entries) => {
   for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
 }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
-for (const node of document.querySelectorAll(".reveal")) {
-  if (node.getBoundingClientRect().top < innerHeight) node.classList.add("in"); else seen.observe(node);
-}
+document.querySelectorAll(".reveal").forEach((node) => seen.observe(node));
 root.classList.add("js");
 
 // Le menu du téléphone se referme quand on a choisi.
@@ -30,7 +28,9 @@ const here = new IntersectionObserver((entries) => {
 for (const id of links.keys()) { const node = document.getElementById(id); if (node) here.observe(node); }
 
 shine();
-glaze();
+const later = (what: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(what, { timeout: 1500 }) : setTimeout(what, 200));
+later(glaze);
+addEventListener("pokko:slow", settle, { once: true });
 demo(BASE);
 minis(BASE);
 terminal();
@@ -49,8 +49,10 @@ document.querySelectorAll("[data-card]").forEach((n) => near.observe(n));
 
 // La bande en 3D, une fois la page servie. Jusque-là, et partout où elle ne peut pas tourner, sa photo tient la place.
 const saving = (navigator as any).connection?.saveData;
-if (!reduced && !saving) {
-  const go = () => import("./crew").then(({ start }) => start(BASE)).catch((e) => { if (import.meta.env.DEV) console.error(e); });
+const flat = () => root.classList.add("flat");
+if (reduced || saving) flat();
+else {
+  const go = () => import("./crew").then(({ start }) => start(BASE)).catch((e) => { flat(); if (import.meta.env.DEV) console.error(e); });
   const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 400));
   if (document.readyState === "complete") idle(); else addEventListener("load", idle, { once: true });
 }

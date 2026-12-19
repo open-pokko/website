@@ -2,11 +2,15 @@
 // Seul Chromium sait tordre l'arrière-plan avec un filtre SVG. Ailleurs, le CSS garde un verre dépoli.
 const NS = "http://www.w3.org/2000/svg";
 const chromium = Boolean((navigator as any).userAgentData?.brands?.some((b: { brand: string }) => b.brand === "Chromium"));
-let ids = 0;
+const ROOM = 170_000; // pixels
+let ids = 0, calm = false;
+const plain = (el: HTMLElement) => { el.style.removeProperty("backdrop-filter"); el.classList.remove("liquid"); };
 
 // La carte des déplacements d'un rectangle arrondi : plat au centre, courbe sur `bezel` pixels. Rouge : horizontal ; vert : vertical.
-function lens(w: number, h: number, radius: number, bezel: number) {
-  const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h }), g = canvas.getContext("2d")!;
+// Dessinée deux fois plus petite : le filtre l'étire, et ça ne se voit pas.
+function lens(...full: [w: number, h: number, radius: number, bezel: number]) {
+  const [w, h, radius, bezel] = full.map((n) => Math.max(1, Math.round(n / 2)));
+  const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h }), g = canvas.getContext("2d", { willReadFrequently: true })!;
   const image = g.createImageData(w, h), px = image.data, r = Math.min(radius, w / 2, h / 2);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const cx = x + 0.5 - w / 2, cy = y + 0.5 - h / 2;
@@ -34,16 +38,13 @@ function dress(el: HTMLElement) {
     const w = el.offsetWidth, h = el.offsetHeight;
     if (!w || !h || size === `${w}x${h}`) return;
     size = `${w}x${h}`;
+    // Tordre coûte selon la surface : un grand panneau reste en verre dépoli.
+    if (w * h > ROOM || calm) return plain(el);
     const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
     const bezel = Math.min(Math.max(14, Math.min(w, h) * 0.5), 34);
-    // Le rouge, le vert et le bleu ne plient pas tout à fait pareil : un fil de couleur au bord, comme le vrai verre.
-    const bent = (n: string, scale: number, keep: string) => `<feDisplacementMap in="soft" in2="map" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="d${n}"/><feColorMatrix in="d${n}" values="${keep}" result="${n}"/>`;
-    svg.innerHTML = `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-      <feImage href="${lens(w, h, radius, bezel)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>
-      <feGaussianBlur in="SourceGraphic" stdDeviation="${el.dataset.frost ?? 2.2}" result="soft"/>
-      ${bent("r", power * 1.12, "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0")}${bent("g", power, "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0")}${bent("b", power * 0.88, "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0")}
-      <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/></filter>`;
-    el.style.setProperty("backdrop-filter", `url(#${id}) saturate(1.35)`);
+    svg.innerHTML = `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${lens(w, h, radius, bezel)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="${power}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
+    // Le flou passe par le CSS : le navigateur le fait bien plus vite que dans le filtre.
+    el.style.setProperty("backdrop-filter", `blur(${el.dataset.frost ?? 2.2}px) url(#${id}) saturate(1.35)`);
     el.classList.add("liquid");
   };
   new ResizeObserver(() => { clearTimeout(later); later = window.setTimeout(fit, size ? 120 : 0); }).observe(el);
@@ -54,3 +55,6 @@ export function glaze() {
   const near = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) { near.unobserve(e.target); dress(e.target as HTMLElement); } }, { rootMargin: "400px" });
   document.querySelectorAll<HTMLElement>("[data-glass]").forEach((el) => near.observe(el));
 }
+
+// La machine peine (scripts/crew) : le verre redevient dépoli.
+export function settle() { calm = true; document.querySelectorAll<HTMLElement>(".liquid").forEach(plain); }

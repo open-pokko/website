@@ -6,7 +6,7 @@ import { Stage, type Host } from "./stage";
 export async function start(base: string) {
   const narrow = matchMedia("(max-width: 980px)"), small = matchMedia("(max-width: 640px)").matches;
   const fit = (name: string) => (narrow.matches && `${name}_small` in scenes ? `${name}_small` : name) as SceneName;
-  const stage = new Stage(base, small);
+  const stage = await Stage.build(base, small);
   if (import.meta.env.DEV) Object.assign(window, { stage });
 
   const hosts = [...document.querySelectorAll<HTMLElement>("[data-stage]")].map((el): Host & { seen: number; first: string } => ({
@@ -39,7 +39,7 @@ export async function start(base: string) {
   };
 
   // Les grosses étapes (compiler les matières) se font sans bloquer, derrière la photo.
-  stage.prepare(hosts[0].box, hosts[0].scene);
+  await stage.prepare(hosts[0].box, hosts[0].scene);
   await stage.warm();
   ready = true;
   document.documentElement.classList.add("three");

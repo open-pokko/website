@@ -50,6 +50,7 @@ main { position: relative; z-index: 1; }
 .glass { position: relative; isolation: isolate; background: rgba(22, 22, 26, .58); backdrop-filter: blur(20px) saturate(1.5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), inset 0 -12px 24px -18px rgba(255, 255, 255, .1), 0 18px 50px -18px rgba(0, 0, 0, .7); }
 .glass.liquid { background: linear-gradient(rgba(30, 30, 35, .42), rgba(16, 16, 19, .5)); }
+.panel { backdrop-filter: blur(14px) saturate(1.5); }
 .panel.liquid { background: linear-gradient(rgba(26, 26, 31, .56), rgba(15, 15, 18, .62)); }
 .nav.liquid { background: linear-gradient(rgba(26, 26, 30, .6), rgba(15, 15, 18, .68)); }
 @media (prefers-reduced-transparency: reduce) { .glass { background: var(--sidebar); backdrop-filter: none; } }
@@ -109,7 +110,9 @@ main { position: relative; z-index: 1; }
 .box { position: absolute; inset: 0; opacity: 0; transition: opacity .7s; }
 .live .box { opacity: 1; }
 .frame { position: absolute; }
-.poster img { position: absolute; left: calc(var(--out) * -100%); top: calc(var(--out) * -100%); width: calc(100% + var(--out) * 200%); max-width: none; height: calc(100% + var(--out) * 200%); object-fit: contain; transition: opacity .5s .25s; }
+.poster img { position: absolute; left: calc(var(--out) * -100%); top: calc(var(--out) * -100%); width: calc(100% + var(--out) * 200%); max-width: none; height: calc(100% + var(--out) * 200%); object-fit: contain; transition: opacity .3s;
+  /* Ses bords se fondent dans la page. */
+  mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 9%, #000 88%, transparent); mask-composite: intersect; }
 .live .poster img { opacity: 0; }
 
 /* ── Ouverture ── */
@@ -140,7 +143,7 @@ main { position: relative; z-index: 1; }
 .on .app iframe { opacity: 1; }
 .app noscript p { position: absolute; left: 50%; bottom: 20px; translate: -50%; padding: 8px 16px; border-radius: 99px; background: var(--surface); color: var(--text-2); }
 .stage .note { text-align: center; }
-.scenes { z-index: 4; display: grid; grid-template-columns: repeat(3, 1fr); width: min(720px, calc(100% - 32px)); margin: -30px auto 0; padding: 6px; border-radius: 28px; }
+.scenes { z-index: 4; display: grid; grid-template-columns: repeat(3, 1fr); width: min(720px, calc(100% - 32px)); margin: 16px auto 0; padding: 6px; border-radius: 28px; }
 .scenes button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px 14px 10px; border-radius: 22px; border: 0; background: transparent; color: #B4B4BD; font: 500 14px var(--sans); cursor: pointer; transition: color .3s, background-color .3s; }
 .scenes button:hover { color: var(--text); }
 .scenes button[aria-selected="true"] { color: var(--text); background: rgba(255, 255, 255, .1); }
@@ -339,8 +342,12 @@ main { position: relative; z-index: 1; }
   .panel { max-width: 520px; padding: 22px; border-radius: 30px; }
   .hatch { padding-top: 0; padding-bottom: 60px; }
   .hatchery { position: relative; top: auto; margin-bottom: 62px; }
-  .three .hatchery b { top: calc(100% + 2px); }
-  .maker { max-width: 600px; width: 100%; }
+  .three .hatchery b { display: none; }
+  /* Tout le texte passe devant Pip : il lui faut un verre entier, comme les autres panneaux. */
+  .maker { max-width: 520px; width: 100%; padding: 24px 18px; border: 1px solid rgba(255, 255, 255, .09); border-radius: 30px; background: linear-gradient(rgba(24, 24, 29, .72), rgba(15, 15, 18, .76)); backdrop-filter: blur(16px) saturate(1.4); }
+  .maker .sub { color: #D2D2D9; }
+  .maker .panel { margin-top: 24px; padding: 0; background: none; backdrop-filter: none !important; box-shadow: none; }
+  .maker .edge { display: none; }
 }
 @media (max-width: 640px) {
   .nav { top: 10px; height: 54px; padding: 0 6px 0 16px; }
@@ -367,6 +374,31 @@ main { position: relative; z-index: 1; }
   .outro { height: 92svh; min-height: 560px; margin-top: 100px; }
   .footer nav { margin-left: 0; }
   .footer nav a { padding: 8px 0; }
+}
+/* Sans la 3D (pas de script, pas de WebGL, mouvement réduit) : des images, et une page plus courte. */
+.flat .act { min-height: 0; align-items: center; padding-bottom: 9svh; }
+.flat .acts .act > .slot:not(.wide) { margin-top: 0; height: 440px; }
+.flat .acts .panel { position: relative; top: auto; }
+.flat .act .slot { mix-blend-mode: lighten; } /* le noir d'une photo ne cache ni le texte ni sa voisine */
+.flat .opening { padding-bottom: 0; }
+.flat .opening .slot { position: relative; top: auto; height: 340px; margin-top: 30px; }
+@media (scripting: none) {
+  html .act { min-height: 0; align-items: center; padding-bottom: 9svh; }
+  html .acts .act > .slot:not(.wide) { margin-top: 0; height: 440px; }
+  html .acts .panel { position: relative; top: auto; }
+  html .act .slot { mix-blend-mode: lighten; }
+  html .opening { padding-bottom: 0; }
+  html .opening .slot { position: relative; top: auto; height: 340px; margin-top: 30px; }
+  .live-card, .scenes, .maker .panel, #mini .note { display: none !important; }
+  .phone { height: auto; min-height: 0; }
+}
+@media (min-width: 1700px) {
+  :root { --page: 1400px; }
+  .hero { min-height: min(calc(100svh - 34px), 1060px); }
+  .hero .frame { width: 750px; }
+  .hero h1 { font-size: 112px; }
+  .intro { max-width: 680px; }
+  .minis { column-gap: 180px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

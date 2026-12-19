@@ -1,6 +1,6 @@
 // Refait les images tirées du site lui-même : les photos des scènes 3D, celle de l'app en démo, et l'image de partage.
 //   npm run posters          tout
-//   npm run posters hero og  seulement celles-là
+//   npm run posters hero og  seulement celles-là (outlines : les silhouettes des Poks, après un changement de src/data/poks.ts)
 // Il faut Chrome (CHROME=/chemin si besoin) et une carte graphique. À relancer après un changement de la bande ou de la démo.
 import { spawn } from "node:child_process";
 import fs from "node:fs/promises";
@@ -25,6 +25,13 @@ try {
     await go().catch(async () => { await page.waitForLoadState(); await go(); }); // Vite recharge parfois la page à sa première visite
   };
   const studio = await open(2200, 900, "demo.html");
+  if (want("outlines")) {
+    const measure = () => studio.evaluate(async (base) => JSON.stringify((await import(`${base}src/scripts/crew/outline.ts`)).outlines()), new URL(HOME).pathname);
+    const text = await measure().catch(async () => { await studio.waitForLoadState(); return measure(); });
+    const file = new URL("../src/data/outlines.json", import.meta.url), before = await fs.readFile(file, "utf8").catch(() => "");
+    if (before !== text) { await fs.writeFile(file, text); await studio.waitForTimeout(800); await studio.reload(); }
+    console.log("outlines");
+  }
   for (const [name, { w, h, m }] of Object.entries(sizes)) {
     if (!want(name)) continue;
     await shoot(studio, name, w / (1 + 2 * m), h / (1 + 2 * m), m, pause[name] ?? 0);
@@ -43,7 +50,7 @@ try {
     await shoot(p, "hero", 560, 440, 0.12, 0, 2);
     await p.evaluate(() => {
       const scene = document.body.firstElementChild;
-      scene.style.cssText += ";left:auto;right:6px;top:52px;z-index:0";
+      scene.style.cssText += ";left:auto;right:6px;top:52px;z-index:0;mask:linear-gradient(90deg,transparent,#000 14%,#000 92%,transparent),linear-gradient(transparent,#000 9%,#000 84%,transparent);mask-composite:intersect";
       document.body.style.background = "#0B0B0D";
       document.body.insertAdjacentHTML("beforeend", `<div style="position:fixed;z-index:1;left:70px;top:112px;font-family:Geist;color:#F4F4F5"><div style="font-size:88px;line-height:.94;font-weight:650;letter-spacing:-.06em">Your own<br>crew of<br>AI agents.</div><p style="margin:30px 0 0;width:440px;font-size:23px;line-height:1.5;color:#A1A1AA">Poks chat with you and with each other, remember what matters, and use your tools. They run on your server, with the model you choose.</p></div>`);
       return document.fonts.ready.then(() => 1);

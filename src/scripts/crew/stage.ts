@@ -40,11 +40,12 @@ function studio(renderer: WebGLRenderer) {
   return texture;
 }
 
+export const breathe = () => new Promise<void>((r) => setTimeout(r));
+
 export type Host = { el: HTMLElement; box: HTMLElement; frames: Record<string, HTMLElement>; scene: SceneName; panel?: HTMLElement | null };
 
 export class Stage {
   canvas: HTMLCanvasElement;
-  renderer: WebGLRenderer;
   camera = new PerspectiveCamera(20, 1, 1, 60);
   world = new World();
   poks = new Map<string, Pok>();
@@ -78,20 +79,32 @@ export class Stage {
   private grabbed: { pok: Pok; from: Vector3 } | null = null;
   private slow = { n: 0, sum: 0, wait: 30 };
 
-  constructor(private base: string, small: boolean, opaque = false) {
-    this.canvas = document.createElement("canvas");
-    this.canvas.setAttribute("aria-hidden", "true");
-    this.canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
-    const gl = this.canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: opaque });
-    if (!gl) throw new Error("no webgl2");
-    this.renderer = new WebGLRenderer({ canvas: this.canvas, context: gl, alpha: true });
-    this.renderer.setClearColor(0, 0);
-    this.renderer.toneMapping = NeutralToneMapping;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = PCFShadowMap;
-    this.ratio = Math.min(devicePixelRatio, small ? 1.75 : 1.5);
+  // Par étapes, en rendant la main entre chacune : la page répond pendant que le plateau se monte.
+  static async build(base: string, small: boolean, photo = false) {
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+    const context = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: photo });
+    if (!context) throw new Error("no webgl2");
+    await breathe();
+    const renderer = new WebGLRenderer({ canvas, context, alpha: true });
+    renderer.debug.checkShaderErrors = import.meta.env.DEV; // demander si tout va bien bloque la page
+    renderer.setClearColor(0, 0);
+    renderer.toneMapping = NeutralToneMapping;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = PCFShadowMap;
+    await breathe();
+    const room = studio(renderer);
+    await breathe();
+    const stage = new Stage(base, small, renderer, room);
+    await breathe();
+    return stage;
+  }
 
-    this.world.environment = studio(this.renderer);
+  private constructor(private base: string, small: boolean, public renderer: WebGLRenderer, room: Texture) {
+    this.canvas = renderer.domElement;
+    this.ratio = Math.min(devicePixelRatio, small ? 1.75 : 1.5);
+    this.world.environment = room;
     this.key.castShadow = true;
     this.key.shadow.mapSize.setScalar(small ? 768 : 1024);
     this.key.shadow.radius = 7; this.key.shadow.bias = -0.0012; this.key.shadow.normalBias = 0.09;
@@ -176,8 +189,8 @@ export class Stage {
   }
 
   // Tout préparer avant de montrer quoi que ce soit : les matières se compilent en parallèle, la page reste fluide.
-  prepare(box: HTMLElement, scene: SceneName) {
-    for (const name of Object.keys(scenes[scene]().cast)) this.pok(name);
+  async prepare(box: HTMLElement, scene: SceneName) {
+    for (const name of Object.keys(scenes[scene]().cast)) { this.pok(name); await breathe(); }
     this.rect.w = box.clientWidth; this.rect.h = box.clientHeight;
   }
   async warm() { await this.renderer.compileAsync(this.world, this.camera); }
@@ -371,6 +384,7 @@ export class Stage {
     const mean = s.sum / s.n; s.n = s.sum = 0;
     if (mean > 0.0205 && this.ratio > 0.8) {
       this.ratio = Math.max(0.75, this.ratio - 0.25); s.wait = 20;
+      dispatchEvent(new Event("pokko:slow"));
       if (this.ratio <= 1 && this.key.shadow.mapSize.x > 512) { this.key.shadow.mapSize.setScalar(512); this.key.shadow.map?.dispose(); this.key.shadow.map = null; }
       this.measure();
     }

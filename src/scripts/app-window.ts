@@ -45,4 +45,6 @@ export function demo(base: string) {
   }
   const near = new IntersectionObserver((e) => { if (e.at(-1)!.isIntersecting) load(); }, { rootMargin: "0px 0px -22% 0px" });
   near.observe(stage);
+  // Hors de vue, l'app ne se dessine plus : sa pluie et ses cartes ralentiraient le reste de la page.
+  new IntersectionObserver((e) => { stage.querySelector<HTMLElement>(".app")!.style.contentVisibility = e.at(-1)!.isIntersecting ? "" : "hidden"; }, { rootMargin: "150px" }).observe(stage);
 }

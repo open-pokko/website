@@ -1,41 +1,19 @@
 // Du dessin au volume : la silhouette d'un Pok (src/data/poks.ts, 40×40) gonflée comme une peluche.
 // La silhouette vue de face reste exactement celle de l'app.
 import { BufferAttribute, BufferGeometry, Vector3 } from "three";
+import outlines from "../../data/outlines.json";
 import { BODIES } from "../../data/poks";
 
 export const UNIT = 1 / 40; // un Pok de taille 1 tient dans un carré de 1
-const AROUND = 120, ACROSS = 44;
+export const AROUND = 120;
+const ACROSS = 44;
 
-type Polar = { cx: number; cy: number; r: Float32Array };
+export type Polar = { cx: number; cy: number; r: Float32Array };
 
-// Le contour, en rayon pour chaque angle autour de son centre.
-function polar(d: string): Polar {
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", d);
-  const n = 720, total = path.getTotalLength();
-  const pts = Array.from({ length: n }, (_, i) => path.getPointAtLength((i / n) * total));
-  let area = 0, cx = 0, cy = 0;
-  pts.forEach((p, i) => {
-    const q = pts[(i + 1) % n], k = p.x * q.y - q.x * p.y;
-    area += k; cx += (p.x + q.x) * k; cy += (p.y + q.y) * k;
-  });
-  cx /= 3 * area; cy /= 3 * area;
-  const r = new Float32Array(AROUND);
-  for (let a = 0; a < AROUND; a++) {
-    // Le point le plus loin que rencontre le rayon.
-    const dx = Math.cos((a / AROUND) * 2 * Math.PI), dy = Math.sin((a / AROUND) * 2 * Math.PI);
-    let far = 0;
-    for (let i = 0; i < n; i++) {
-      const p = pts[i], q = pts[(i + 1) % n];
-      const ax = p.x - cx, ay = p.y - cy, ex = q.x - p.x, ey = q.y - p.y;
-      const den = dx * ey - dy * ex;
-      if (Math.abs(den) < 1e-9) continue;
-      const t = (ax * ey - ay * ex) / den, u = (ax * dy - ay * dx) / den;
-      if (u >= -1e-6 && u <= 1 + 1e-6 && t > far) far = t;
-    }
-    r[a] = far;
-  }
-  return { cx, cy, r };
+// Le contour, en rayon pour chaque angle autour de son centre. Mesuré d'avance (outline.ts) : le navigateur y passait une demi-seconde.
+function polar(key: keyof typeof outlines): Polar {
+  const { c, r } = outlines[key];
+  return { cx: c[0], cy: c[1], r: Float32Array.from(r) };
 }
 
 // Adoucit un contour autour de lui-même : au centre du ventre, plus aucune arête.
@@ -101,12 +79,11 @@ export type Body = {
 };
 
 const made = new Map<string, Body>();
-export function bodyOf(shape: string): Body {
+export function bodyOf(name: string): Body {
+  const shape = (name in BODIES ? name : "pebble") as keyof typeof outlines;
   const known = made.get(shape);
   if (known) return known;
-  const { d, eye } = BODIES[shape] ?? BODIES.pebble;
-  const [main, leaf] = d.split(/(?<=z)(?=M)/i);
-  const outline = polar(main);
+  const { eye } = BODIES[shape], outline = polar(shape);
   let foot = -Infinity;
   outline.r.forEach((r, i) => { foot = Math.max(foot, outline.cy + Math.sin((i / AROUND) * 2 * Math.PI) * r); });
   const ox = 20;
@@ -115,8 +92,8 @@ export function bodyOf(shape: string): Body {
     geometry: inflate(outline, ox, foot, round[0], round[1]), stem: new Vector3(), eye: eye as [number, number], origin: [ox, foot],
     centre: (foot - outline.cy) * UNIT,
   };
-  if (leaf) {
-    body.sprout = inflate(polar(leaf), 20.6, 9.6, 0.42, 0.95);
+  if (shape === "pebble") {
+    body.sprout = inflate(polar("sprout"), 20.6, 9.6, 0.42, 0.95);
     body.stem.set((20.6 - ox) * UNIT, (foot - 9.6) * UNIT, 0);
   }
   made.set(shape, body);

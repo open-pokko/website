@@ -2,7 +2,7 @@
 // Les bords du verre et des cartes ([.edge]) s'allument quand elle passe près d'eux, et les Poks dessinés la regardent.
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const hover = matchMedia("(hover: hover)").matches;
-export const light = { x: innerWidth * 0.6, y: innerHeight * 0.3 };
+export const light = { x: -1, y: 0 }; // placée à la première image : lire la taille de la page ici la bloquerait
 
 const lit = new Set<HTMLElement>(), lookers = new Map<Element, { turn: number; tilt: number; face: SVGGElement; eye: number[] }>();
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
@@ -15,6 +15,7 @@ function goal() {
 function move() {
   frame = 0;
   const to = goal(), k = 0.13;
+  if (light.x < 0) Object.assign(light, to);
   light.x += (to.x - light.x) * k; light.y += (to.y - light.y) * k;
   // Tout lire, puis tout écrire.
   const edges = [...lit].map((el) => [el, el.getBoundingClientRect()] as const);
