@@ -56,7 +56,7 @@ function fresh() {
     providers: [
       { id: "p1", name: "Home server", kind: "openai", account: null, baseUrl: "http://models.home:8000/v1", hasKey: false, models: MODELS, contexts: {}, customContexts: [], defaultModel: MODELS[0], active: true, backup: 0 },
     ],
-    agents: copy(crew) as any[], shared: [], team: { members: [], joined: [], invitations: [], sent: [] },
+    agents: copy(crew) as any[], shared: [], miniApps: [], team: { members: [], joined: [], invitations: [], sent: [] },
     groups: [{
       id: "offsite", name: "Weekend crew", mine: true, people: [{ id: 1, name: "You", avatar: null }], agents: ["pip", "mochi", "tora", "kumo"], createdAt: ago(20 * day), busy: false, first: 0,
       messages: [

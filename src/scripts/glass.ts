@@ -1,0 +1,56 @@
+// Le verre liquide : ce qui passe derrière se déforme près des bords, comme dans une lentille.
+// Seul Chromium sait tordre l'arrière-plan avec un filtre SVG. Ailleurs, le CSS garde un verre dépoli.
+const NS = "http://www.w3.org/2000/svg";
+const chromium = Boolean((navigator as any).userAgentData?.brands?.some((b: { brand: string }) => b.brand === "Chromium"));
+let ids = 0;
+
+// La carte des déplacements d'un rectangle arrondi : plat au centre, courbe sur `bezel` pixels. Rouge : horizontal ; vert : vertical.
+function lens(w: number, h: number, radius: number, bezel: number) {
+  const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h }), g = canvas.getContext("2d")!;
+  const image = g.createImageData(w, h), px = image.data, r = Math.min(radius, w / 2, h / 2);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const cx = x + 0.5 - w / 2, cy = y + 0.5 - h / 2;
+    const qx = Math.abs(cx) - w / 2 + r, qy = Math.abs(cy) - h / 2 + r;
+    let nx = 0, ny = 0, depth: number;
+    if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = qx / l; ny = qy / l; depth = r - l; }
+    else if (qx > qy) { nx = 1; depth = r - qx; } else { ny = 1; depth = r - qy; }
+    const t = Math.min(1, Math.max(0, depth / bezel));
+    // Un bord en dôme : la pente est forte au bord et s'annule doucement.
+    const bend = t >= 1 ? 0 : Math.pow(1 - t, 2.4);
+    const i = (y * w + x) * 4;
+    px[i] = 128 - Math.sign(cx) * nx * bend * 127; px[i + 1] = 128 - Math.sign(cy) * ny * bend * 127; px[i + 2] = 128; px[i + 3] = 255;
+  }
+  g.putImageData(image, 0, 0);
+  return canvas.toDataURL();
+}
+
+function dress(el: HTMLElement) {
+  const id = `glass-${++ids}`, power = Number(el.dataset.glass) || 46;
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("aria-hidden", "true"); svg.style.cssText = "position:absolute;width:0;height:0";
+  document.body.append(svg);
+  let size = "", later = 0;
+  const fit = () => {
+    const w = el.offsetWidth, h = el.offsetHeight;
+    if (!w || !h || size === `${w}x${h}`) return;
+    size = `${w}x${h}`;
+    const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    const bezel = Math.min(Math.max(14, Math.min(w, h) * 0.5), 34);
+    // Le rouge, le vert et le bleu ne plient pas tout à fait pareil : un fil de couleur au bord, comme le vrai verre.
+    const bent = (n: string, scale: number, keep: string) => `<feDisplacementMap in="soft" in2="map" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="d${n}"/><feColorMatrix in="d${n}" values="${keep}" result="${n}"/>`;
+    svg.innerHTML = `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feImage href="${lens(w, h, radius, bezel)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="${el.dataset.frost ?? 2.2}" result="soft"/>
+      ${bent("r", power * 1.12, "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0")}${bent("g", power, "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0")}${bent("b", power * 0.88, "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0")}
+      <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/></filter>`;
+    el.style.setProperty("backdrop-filter", `url(#${id}) saturate(1.35)`);
+    el.classList.add("liquid");
+  };
+  new ResizeObserver(() => { clearTimeout(later); later = window.setTimeout(fit, size ? 120 : 0); }).observe(el);
+}
+
+export function glaze() {
+  if (!chromium || matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
+  const near = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) { near.unobserve(e.target); dress(e.target as HTMLElement); } }, { rootMargin: "400px" });
+  document.querySelectorAll<HTMLElement>("[data-glass]").forEach((el) => near.observe(el));
+}

@@ -1,0 +1,19 @@
+// La photo des scènes, pour les pages sans WebGL, sans script ou sans mouvement (scripts/posters.mjs). Jamais livré aux visiteurs.
+import type { SceneName } from "./scenes";
+import { Stage } from "./stage";
+
+let stage: Stage | null = null;
+// `w × h` : la taille du cadre ; `margin` : ce qu'on garde autour, en proportion du cadre ; `pause` : le temps de jouer la scène.
+export async function shoot(scene: SceneName, w: number, h: number, margin: number, pause = 0, ratio = 1.5, still = true) {
+  const box = document.createElement("div"), frame = document.createElement("div");
+  box.style.cssText = `position:fixed;left:0;top:0;width:${w * (1 + 2 * margin)}px;height:${h * (1 + 2 * margin)}px;background:#0B0B0D`;
+  frame.style.cssText = `position:absolute;left:${w * margin}px;top:${h * margin}px;width:${w}px;height:${h}px`;
+  box.append(frame); document.body.replaceChildren(box);
+  stage ??= new Stage("/website/", false, true);
+  stage.still = still; stage.host = null;
+  Object.assign(stage, { ratio });
+  stage.attach({ el: box, box, frames: { wide: frame, side: frame }, scene });
+  await stage.warm();
+  for (let t = 0; t < pause + 1.5; t += 1 / 60) stage.tick(1 / 60);
+  return { url: stage.canvas.toDataURL("image/png"), width: stage.canvas.width, height: stage.canvas.height, calls: stage.renderer.info.render.calls, triangles: stage.renderer.info.render.triangles };
+}

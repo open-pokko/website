@@ -1,0 +1,58 @@
+// Une seule lumière pour toute la page. Elle suit la souris ; sans souris, elle descend avec le défilement.
+// Les bords du verre et des cartes ([.edge]) s'allument quand elle passe près d'eux, et les Poks dessinés la regardent.
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hover = matchMedia("(hover: hover)").matches;
+export const light = { x: innerWidth * 0.6, y: innerHeight * 0.3 };
+
+const lit = new Set<HTMLElement>(), lookers = new Map<Element, { turn: number; tilt: number; face: SVGGElement; eye: number[] }>();
+const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+let mouse: { x: number; y: number } | null = null, frame = 0, lamp: HTMLElement | null;
+
+function goal() {
+  if (mouse) return mouse;
+  return { x: innerWidth * (0.5 + 0.42 * Math.sin(scrollY / 620 + 0.6)), y: innerHeight * (0.42 + 0.2 * Math.cos(scrollY / 910)) };
+}
+function move() {
+  frame = 0;
+  const to = goal(), k = 0.13;
+  light.x += (to.x - light.x) * k; light.y += (to.y - light.y) * k;
+  // Tout lire, puis tout écrire.
+  const edges = [...lit].map((el) => [el, el.getBoundingClientRect()] as const);
+  const faces = [...lookers].map(([el, now]) => [el.getBoundingClientRect(), now] as const);
+  if (lamp) lamp.style.transform = `translate3d(${light.x.toFixed(1)}px, ${light.y.toFixed(1)}px, 0)`;
+  for (const [el, r] of edges) { el.style.setProperty("--x", `${(light.x - r.left).toFixed(0)}px`); el.style.setProperty("--y", `${(light.y - r.top).toFixed(0)}px`); }
+  for (const [r, now] of faces) {
+    const turn = clamp((light.x - r.left - r.width / 2) / 260), tilt = clamp((light.y - r.top - r.height / 2) / 260) * 2.4;
+    if (Math.abs(turn - now.turn) + Math.abs(tilt - now.tilt) < 0.01) continue;
+    now.turn += (turn - now.turn) * 0.2; now.tilt += (tilt - now.tilt) * 0.2;
+    const [x, y] = now.eye;
+    now.face.setAttribute("transform", `translate(${(20 + (x - 20) * now.turn).toFixed(2)} ${(y + now.tilt).toFixed(2)}) rotate(${(-8 * now.turn).toFixed(1)})`);
+  }
+  if (Math.abs(to.x - light.x) + Math.abs(to.y - light.y) > 0.6) ask();
+}
+const ask = () => { frame ||= requestAnimationFrame(move); };
+
+export function shine() {
+  lamp = document.querySelector(".lamp");
+  const near = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) isIntersecting ? lit.add(target as HTMLElement) : lit.delete(target as HTMLElement);
+    ask();
+  }, { rootMargin: "80px" });
+  document.querySelectorAll<HTMLElement>(".edge").forEach((el) => near.observe(el));
+  if (reduced) return;
+  const seen = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) { lookers.delete(target); continue; }
+      const face = target.querySelector<SVGGElement>(".gaze")!;
+      lookers.set(target, { turn: 1, tilt: 0, face, eye: face.dataset.eye!.split(",").map(Number) });
+    }
+    ask();
+  });
+  document.querySelectorAll("[data-look]").forEach((el) => seen.observe(el));
+  if (hover) {
+    addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { mouse = { x: e.clientX, y: e.clientY }; ask(); } }, { passive: true });
+    document.addEventListener("pointerleave", () => { mouse = null; ask(); });
+  }
+  addEventListener("scroll", ask, { passive: true });
+  addEventListener("resize", ask, { passive: true });
+}

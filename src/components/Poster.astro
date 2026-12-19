@@ -1,0 +1,13 @@
+---
+// La photo d'une scène 3D : ce qu'on voit avant elle, et à sa place quand elle ne peut pas tourner.
+// Les images dépassent du cadre (`margin`, en proportion) pour que la lumière s'éteigne doucement. Faites par scripts/posters.mjs.
+import sizes from "../data/posters.json";
+interface Props { scene: keyof typeof sizes; small?: keyof typeof sizes; eager?: boolean }
+const { scene, small, eager = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const big = sizes[scene], tiny = small && sizes[small];
+---
+<picture class="poster" aria-hidden="true">
+  {tiny && <source media="(max-width: 980px)" srcset={`${base}assets/crew/${small}.webp`} width={tiny.w} height={tiny.h}>}
+  <img src={`${base}assets/crew/${scene}.webp`} width={big.w} height={big.h} alt="" loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} decoding="async" style={`--out:${big.m}`}>
+</picture>

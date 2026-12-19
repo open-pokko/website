@@ -1,0 +1,11 @@
+---
+// Un Pok dessiné, présent dès le HTML. `look` : il suit la lumière du regard.
+import { CREW, type Name } from "../data/crew";
+import { draw } from "../data/draw";
+interface Props { name: Name; look?: boolean; id?: string; class?: string }
+const { name, look = false, id, class: cls } = Astro.props;
+const uid = id ?? `p-${(globalThis as any).pokCount = ((globalThis as any).pokCount ?? 0) + 1}`;
+// Chacun cligne à son moment.
+const late = [...name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 50, 7) / 10;
+---
+<span class:list={["pok", cls]} data-pok={name} data-look={look ? "" : undefined} style={`--blink:-${late}s`} set:html={draw(CREW[name], uid)} />

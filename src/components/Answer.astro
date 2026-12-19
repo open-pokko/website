@@ -1,0 +1,11 @@
+---
+// Une question, puis la carte que le Pok renvoie. La place de la carte est gardée jusqu'à ce qu'elle arrive.
+import type { Name } from "../data/crew";
+import Pok from "./Pok.astro";
+interface Props { id: string; ask: string; pok: Name; height: number }
+const { id, ask, pok, height } = Astro.props;
+---
+<figure class="answer reveal" id={`a-${id}`}>
+  <figcaption>{ask}</figcaption>
+  <div class="reply"><Pok name={pok} look /><div class="live-card" data-card={id} style={`--h:${height}px`}></div></div>
+</figure>

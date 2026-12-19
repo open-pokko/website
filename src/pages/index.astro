@@ -1,0 +1,198 @@
+---
+import Answer from "../components/Answer.astro";
+import Nav from "../components/Nav.astro";
+import Pok from "../components/Pok.astro";
+import Poster from "../components/Poster.astro";
+import { ACTS, ANSWERS, FAMILY } from "../data/acts";
+import { APPS } from "../data/apps";
+import { CATALOGUE, DOCS, GITHUB, REPO } from "../data/links";
+import { LOGOS } from "../data/logos";
+import Base from "../layouts/Base.astro";
+const base = import.meta.env.BASE_URL;
+const [weather, inbox, chart, agenda, web] = ANSWERS;
+---
+<Base title="Open-Pokko · Your own crew of AI agents" description="Poks are AI agents you host yourself. They chat, remember, use your tools, work on a computer of their own, and ask before acting. Free and open source." social="AI agents you host yourself. They chat, remember, use your tools and ask before acting. Free and open source.">
+<link slot="head" rel="preload" as="image" href={`${base}assets/crew/hero.webp`} fetchpriority="high">
+
+<a class="skip" href="#main">Skip to content</a>
+<div class="lamp" aria-hidden="true"></div>
+<Nav />
+
+<main id="main">
+
+<!-- Ouverture : le titre, et la bande empilée à côté. La lumière suit la souris, et eux aussi. -->
+<section class="hero" id="top" data-stage="hero">
+  <div class="set" aria-hidden="true"><div class="box" data-box></div><div class="frame" data-frame="wide"><Poster scene="hero" eager /></div></div>
+  <div class="intro">
+    <h1>Your own crew of AI agents.</h1>
+    <p class="lede">Poks chat with you and with each other, remember what matters, and use your tools. They run on your server, with the model you choose.</p>
+    <div class="ctas">
+      <a class="pill pill-solid lg" href="#start" data-cheer>Get started</a>
+      <a class="pill pill-ghost lg" href={REPO}>View on GitHub</a>
+    </div>
+    <p class="note">Free and open source, under the MIT license.</p>
+  </div>
+</section>
+
+<!-- L'app entière, avec un faux serveur (demo.html). -->
+<section class="section demo" aria-label="Demo">
+  <div class="stage" id="stage">
+    <div class="window">
+      <i class="edge" aria-hidden="true"></i>
+      <div class="titlebar"><i></i><i></i><i></i><span>open-pokko</span></div>
+      <div class="app">
+        <picture><source media="(max-width: 700px)" srcset={`${base}assets/crew/app-small.webp`}><img class="photo" src={`${base}assets/crew/app.webp`} alt="Open-Pokko: a conversation with Pip, a Pok, about today's weather." width="1158" height="720" loading="lazy" decoding="async"></picture>
+        <noscript><p>The demo needs JavaScript.</p></noscript>
+      </div>
+    </div>
+    <div class="scenes glass" role="tablist" aria-label="Demo scenes" data-glass="40">
+      <i class="edge" aria-hidden="true"></i>
+      {["Ask the crew", "Watch them debate", "Give them a computer"].map((name, i) => <button role="tab" data-scene={i} aria-selected={i === 0 ? "true" : "false"}><span>{name}</span><i></i></button>)}
+    </div>
+    <p class="note">This is the real app, with made-up data. Click around, open a page, write to a Pok.</p>
+  </div>
+</section>
+
+<!-- Les cartes du chat : les composants de l'app, avec des données inventées. -->
+<section id="answers" class="section">
+  <div class="answers">
+    <div class="col">
+      <header class="reveal">
+        <h2 class="sweep">Ask a question, get something you can use.</h2>
+        <p class="sub">Poks answer with live cards, right there in the chat. These are the real ones, with made-up data: tap an hour, open an email, read a value off the chart.</p>
+      </header>
+      <Answer {...weather} />
+    </div>
+    <div class="col"><Answer {...inbox} /><Answer {...chart} /></div>
+    <div class="col"><Answer {...agenda} /><Answer {...web} /></div>
+  </div>
+</section>
+
+<!-- Les mini-apps : les vraies, celles du catalogue, dans leur cage (scripts/minis.ts). -->
+<section id="mini-apps" class="section minis">
+  <div>
+    <h2 class="sweep">Ask for an app, and keep it.</h2>
+    <p class="sub reveal">A Pok makes it right in the chat. Keep it, and it remembers what you write, on your computer and your phone. Want a weekly chart in it? Just ask: the app changes, your data stays.</p>
+    <div class="shelf reveal" role="group" aria-label="Try a mini-app">
+      {APPS.map((app, i) => (
+        <button type="button" data-app={app.id} data-by={app.by} data-ask={app.ask} data-color={app.color} aria-pressed={i === 0 ? "true" : "false"}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill={app.color}/><path fill="#0B0B0D" d={app.icon}/></svg><span><b>{app.name}</b>{app.what}</span>
+        </button>
+      ))}
+    </div>
+    <div class="ctas reveal">
+      <a class="pill pill-solid lg" href={CATALOGUE}>Browse the catalogue</a>
+      <a class="pill pill-ghost lg" href={`${REPO}/blob/main/docs/mini-apps.md`}>Read the guide</a>
+    </div>
+    <p class="note reveal">Each app runs locked in: no Internet, no access to your account. Share yours as a single file.</p>
+  </div>
+  <figure class="answer reveal" id="mini">
+    <figcaption>{APPS[0].ask}</figcaption>
+    <div class="reply"><Pok name="pip" look id="mini-pok" />
+      <div class="phone"><i class="edge" aria-hidden="true"></i><div class="glass-screen"><noscript><p>Trying an app needs JavaScript.</p></noscript></div></div>
+    </div>
+    <p class="note">The real app, with made-up data. Go on, use it: here, it forgets everything when you leave.</p>
+  </figure>
+</section>
+
+<!-- L'équipe, puis l'atelier : un seul décor qui reste en place pendant que les panneaux défilent. -->
+<div class="theatre" data-stage="team">
+  <div class="rail" aria-hidden="true"><div class="set"><div class="box" data-box></div><div class="frame wide" data-frame="wide"></div><div class="frame side" data-frame="side"></div></div></div>
+  <section id="features" class="acts" aria-label="Features">
+    <header class="act opening" data-act="team">
+      <h2 class="sweep">Meet the team.</h2>
+      <p class="sub">Each Pok has a name, a face and a job. Talk to one, or to the whole crew at once.</p>
+      <div class="slot wide"><Poster scene="team" small="team_small" /></div>
+    </header>
+    {ACTS.map(({ act, card, height, title, text }) => (
+      <article class="act" data-act={act}>
+        <div class="slot"><Poster scene={act} /></div>
+        <div class="panel glass" data-glass="60" data-frost="5" style={`--card:${height}px`}>
+          <i class="edge" aria-hidden="true"></i>
+          <h3>{title}</h3>
+          <p>{text}</p>
+          <div class="live-card" data-card={card} style={`--h:${height}px`}></div>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <!-- L'atelier : les réglages d'un Pok, tels que dans l'app. -->
+  <section id="hatch" class="act hatch" data-act="hatch">
+    <div class="slot hatchery"><div id="hatched" aria-hidden="true"><Pok name="pip" /></div><b id="hatched-name">Pip</b></div>
+    <div class="maker">
+      <h2 class="sweep">Make one of your own.</h2>
+      <p class="sub">Pick a face here, with the app's own settings. Or just ask: “make me a Pok that follows cycling.” It shows you the card, you say yes, it joins the crew.</p>
+      <div class="panel glass" data-glass="60" data-frost="5"><i class="edge" aria-hidden="true"></i><div class="live-card" data-card="maker" style="--h:640px"></div></div>
+    </div>
+  </section>
+</div>
+
+<section id="connectors" class="section">
+  <h2 class="sweep">Works with the tools you already use.</h2>
+  <p class="sub reveal">One click to connect. Anything else plugs in as an MCP server.</p>
+  <div class="wall reveal"><i class="edge" aria-hidden="true"></i>
+    <ul>{LOGOS.map(({ file, name, full }) => <li title={name}><img src={`${base}assets/logos/${file}`} alt={name} width="40" height="40" loading="lazy" decoding="async" class:list={{ full }}></li>)}</ul>
+  </div>
+</section>
+
+<section id="start" class="section start">
+  <div>
+    <h2 class="sweep">Up in a minute.</h2>
+    <p class="sub reveal">With Docker, on any machine. Open <code>localhost:3000</code>: the first account becomes the admin, and a short setup walks you through your AI provider and your first Pok.</p>
+    <ul class="facts reveal">
+      <li>Everything lives in one SQLite file on your machine</li>
+      <li>API keys are encrypted, backups run daily</li>
+      <li>No cloud account to create</li>
+    </ul>
+    <p class="reveal"><a class="link" href={`${REPO}/blob/main/docs/installation.md`}>Other ways to install</a></p>
+  </div>
+  <div class="terminal reveal" id="terminal">
+    <i class="edge" aria-hidden="true"></i>
+    <div class="titlebar"><i></i><i></i><i></i><span>terminal</span><button type="button" class="copy" hidden>Copy</button></div>
+    <div class="screen">
+<pre tabindex="0" role="region" aria-label="Install commands"><code><span data-line><span class="p">$ </span><span data-type>git clone https://github.com/open-pokko/open-pokko.git</span></span>
+<span data-line class="p">Cloning into 'open-pokko'… done.</span>
+<span data-line><span class="p">$ </span><span data-type>cd open-pokko</span></span>
+<span data-line><span class="p">$ </span><span data-type>docker compose up -d</span></span>
+<span data-line><span class="ok">✔</span> Container searxng  <span class="p">Started</span></span>
+<span data-line><span class="ok">✔</span> Container pokko  <span class="p">Started</span></span>
+<span data-line> </span>
+<span data-line><span class="p">Open</span> <span class="hl">http://localhost:3000</span> <span class="p">and hatch your first Pok.</span><span class="caret"></span></span></code></pre>
+    </div>
+  </div>
+</section>
+
+<section id="family" class="section">
+  <h2 class="sweep">Small pieces, each with one job.</h2>
+  <div class="family reveal">
+    {FAMILY.map(({ pok, repo, name, text }) => <a class="repo" href={`${GITHUB}/${repo}`}><Pok name={pok} look /><b>{name}</b><span>{text}</span><span class="go" aria-hidden="true">↗</span></a>)}
+  </div>
+</section>
+
+<section class="outro" data-stage="outro">
+  <div class="set" aria-hidden="true"><div class="box" data-box></div><div class="frame" data-frame="wide"><Poster scene="outro" small="outro_small" /></div></div>
+  <div class="last">
+    <h2>Your crew is waiting.</h2>
+    <div class="ctas">
+      <a class="pill pill-solid lg" href="#start" data-cheer>Get started</a>
+      <a class="pill pill-ghost lg" href={`${REPO}/discussions`}>Join the discussions</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <span class="wordmark small"><Pok name="pip" /><span><span class="dim">open-</span>pokko</span></span>
+  <span>MIT licensed · made by its contributors</span>
+  <nav aria-label="Footer">
+    <a href={GITHUB}>GitHub</a>
+    <a href="https://x.com/openpokko">X @openpokko</a>
+    <a href={DOCS}>Docs</a>
+    <a href={`${GITHUB}/.github/blob/main/CONTRIBUTING.md`}>Contribute</a>
+  </nav>
+</footer>
+
+<script>import "../scripts/main";</script>
+</Base>

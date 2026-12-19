@@ -1,0 +1,56 @@
+// Ce qui anime la page. Rien ici n'est nécessaire pour la lire : tout arrive en plus, au fur et à mesure.
+import { demo } from "./app-window";
+import { glaze } from "./glass";
+import { shine } from "./light";
+import { minis } from "./minis";
+import { terminal } from "./terminal";
+
+const BASE = import.meta.env.BASE_URL;
+const root = document.documentElement;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Apparition au défilement. Ce qui est déjà à l'écran ne bouge pas.
+const seen = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
+}, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+for (const node of document.querySelectorAll(".reveal")) {
+  if (node.getBoundingClientRect().top < innerHeight) node.classList.add("in"); else seen.observe(node);
+}
+root.classList.add("js");
+
+// Le menu du téléphone se referme quand on a choisi.
+const menu = document.querySelector<HTMLElement>("#menu");
+menu?.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) menu.hidePopover(); });
+
+// La page où l'on est, dans la barre.
+const links = new Map([...document.querySelectorAll<HTMLAnchorElement>(".nav nav a[href^='#']")].map((a) => [a.hash.slice(1), a]));
+const here = new IntersectionObserver((entries) => {
+  for (const e of entries) { const a = links.get(e.target.id); if (e.isIntersecting) a?.setAttribute("aria-current", "true"); else a?.removeAttribute("aria-current"); }
+}, { rootMargin: "-45% 0px -55% 0px" });
+for (const id of links.keys()) { const node = document.getElementById(id); if (node) here.observe(node); }
+
+shine();
+glaze();
+demo(BASE);
+minis(BASE);
+terminal();
+
+// Les cartes du chat : les composants de l'app (demo/cards.js), chargés à l'approche.
+const near = new IntersectionObserver(async (entries) => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting) continue;
+    near.unobserve(target);
+    const { mount } = await import(/* @vite-ignore */ `${BASE}demo/cards.js`);
+    mount(target);
+    target.classList.add("on");
+  }
+}, { rootMargin: "300px" });
+document.querySelectorAll("[data-card]").forEach((n) => near.observe(n));
+
+// La bande en 3D, une fois la page servie. Jusque-là, et partout où elle ne peut pas tourner, sa photo tient la place.
+const saving = (navigator as any).connection?.saveData;
+if (!reduced && !saving) {
+  const go = () => import("./crew").then(({ start }) => start(BASE)).catch((e) => { if (import.meta.env.DEV) console.error(e); });
+  const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 400));
+  if (document.readyState === "complete") idle(); else addEventListener("load", idle, { once: true });
+}

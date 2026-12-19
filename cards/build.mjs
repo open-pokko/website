@@ -1,4 +1,4 @@
-// Construit dans demo/, à partir du code d'Open-Pokko, ce que le site montre de l'app :
+// Construit dans public/demo/, à partir du code d'Open-Pokko, ce que le site montre de l'app :
 //   app.js     l'app entière, avec un faux serveur, dans le cadre du haut de la page (demo.tsx)
 //   cards.js   les vraies cartes et les vrais réglages, posés dans la page (entry.tsx)
 //   app.css    le style de l'app, pour les deux. Les morceaux communs (chunk-*) ne se chargent qu'une fois.
@@ -12,7 +12,7 @@ import { gunzipSync } from "node:zlib";
 import { build } from "esbuild";
 
 const HERE = import.meta.dirname;
-const SITE = path.join(HERE, "..");
+const SITE = path.join(HERE, "../public");
 const APP = path.resolve(process.env.POKKO_WEB ?? path.join(HERE, "../../open-pokko/web"));
 const read = (file) => fs.readFileSync(file, "utf8");
 const size = (n) => `${(n / 1024).toFixed(0)} Ko`;

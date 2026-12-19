@@ -56,7 +56,7 @@ export const search = {
   ],
 };
 
-// La bande de la démo. Les mêmes visages que sur le reste du site (CREW, dans main.js).
+// La bande de la démo. Les mêmes visages que sur le reste du site (src/data/crew.ts).
 const pok = (id: string, name: string, type: string, look: object, more: object = {}) => ({
   id, name, type, pattern: "plain", banner: "portrait", accessory: "none", prompt: "", model: "", voice: "", wake: "",
   browser: false, computer: false, computerId: "", initiative: false, untrusted: false, paused: false,

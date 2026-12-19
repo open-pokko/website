@@ -16,6 +16,8 @@ Element.prototype.scrollIntoView = function (how) {
 };
 // L'icône de l'onglet et les notifications restent celles du site.
 Object.defineProperty(navigator, "setAppBadge", { value: async () => {} });
+// Pas de service worker non plus : la démo ne s'installe pas chez le visiteur.
+Object.defineProperty(navigator, "serviceWorker", { value: { register: () => new Promise(() => {}), ready: new Promise(() => {}), controller: null, addEventListener() {}, removeEventListener() {}, getRegistration: async () => undefined, getRegistrations: async () => [] } });
 
 install();
 try { localStorage.setItem("pokko-inspector", "null"); sessionStorage.removeItem("pokko-drafts"); } catch {}

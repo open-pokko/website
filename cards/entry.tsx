@@ -46,7 +46,7 @@ function Ask() {
     return () => clearTimeout(back);
   }, [status]);
   const [input, setInput] = useState({ to: "landlord@example.com", subject: "The boiler is cold again", body: "No hot water since this morning. Could you send someone this week?" });
-  return <ApprovalCard agent={pip} approval={{ id: "a", tool: "mail__send", title: "Send this email", details: Object.entries(input), input, status, result: status === "approved" ? `Email sent to ${input.to}` : "Nothing was sent" }} onDecide={async (_: string, yes: boolean, edits?: any) => { if (edits) setInput(edits); setStatus(yes ? "approved" : "rejected"); }} />;
+  return <ApprovalCard agent={pip} approval={{ id: "a", tool: "mail__send", title: "Send this email", details: Object.entries(input), input, status, result: status === "approved" ? `Email sent to ${input.to}` : "Nothing was sent" }} onDecide={async (_: string, yes: boolean, edits?: any) => { if (edits) setInput(edits); setStatus(yes ? "approved" : "rejected"); dispatchEvent(new CustomEvent("pokko:answer", { detail: yes })); }} />;
 }
 
 const NIGHT = [
@@ -59,8 +59,13 @@ const NIGHT = [
 function Maker() {
   const [config, setConfig] = useState({ ...DEFAULT_CONFIG, name: "Pip", mouth: "smile" });
   const portrait = document.getElementById("hatched")!;
+  useState(() => portrait.replaceChildren()); // le dessin d'attente laisse la place
   useEffect(() => {
     document.getElementById("hatched-name")!.textContent = config.name || "…";
+    // Le Pok en 3D de la page suit les mêmes réglages (src/scripts/crew). Il peut arriver après nous : on lui laisse le dernier.
+    const { shape, color, eyes, mouth } = config as any, look = { shape, color, eyes, mouth };
+    (globalThis as any).pokkoHatched = look;
+    dispatchEvent(new CustomEvent("pokko:hatch", { detail: look }));
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     portrait.animate([{ transform: "none" }, { transform: "translateY(-5%) scale(1.02, .99)" }, { transform: "scale(1.02, .97)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.22, 1, .36, 1)" });
   }, [config]);
