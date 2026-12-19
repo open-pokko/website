@@ -123,6 +123,81 @@ const near = new IntersectionObserver(async (entries) => {
 }, { rootMargin: "300px" });
 document.querySelectorAll("[data-card]").forEach((n) => near.observe(n));
 
+// ── Les mini-apps : celles du catalogue, ouvertes dans leur cage, avec des données inventées ──
+// Son dépôt est publié à côté du nôtre, sous la même adresse : la cage ne répond qu'à une page de chez elle.
+const CATALOGUE = new URL("../mini-apps/", location.href).href;
+const mini = $("#mini"), phone = $(".phone", mini);
+const choices = [...document.querySelectorAll("[data-app]")];
+const kept = {}; // ce qu'on y écrit, jusqu'à ce qu'on quitte la page
+let shelf, quit, pick = 0;
+const DAY = 864e5;
+async function getShelf() {
+  const [{ openCage }, { DATA, MADE }, { apps }] = await Promise.all([
+    import(`${CATALOGUE}cage.js`),
+    import("./apps.js"),
+    fetch(`${CATALOGUE}catalog.json`).then((r) => r.json()).then((c) => JSON.parse(c.signed)),
+  ]);
+  // Les dates inventées avancent d'un nombre entier de jours, sans jamais dépasser maintenant.
+  const late = Math.max(0, Math.floor((Date.now() - MADE) / DAY)) * DAY;
+  const today = (_, v) => (typeof v === "number" && v > 1.7e12 ? v + late : v);
+  for (const [id, data] of Object.entries(DATA)) kept[id] = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v, today)]));
+  return { openCage, apps };
+}
+async function openMini(button) {
+  const mine = ++pick;
+  const { app: id, ask, by } = button.dataset;
+  choices.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+  $("figcaption", mini).textContent = ask;
+  const pok = $(".pok", mini);
+  if (pok.dataset.pok !== by) {
+    Object.assign(pok.dataset, { pok: by, done: "" });
+    paint(mini);
+    hop(pok);
+  }
+  quit?.();
+  quit = undefined;
+  phone.replaceChildren();
+  const sorry = () => phone.replaceChildren(el("p", "", `This app can't open here right now. <a class="link" href="https://open-pokko.github.io/mini-apps/">Try it in the catalogue</a>`));
+  try {
+    const { openCage, apps } = await (shelf ??= getShelf());
+    const app = apps.find((a) => a.id === id);
+    // Trop ancien pour bien enfermer une app : on montre sa photo.
+    if (!window.trustedTypes) {
+      const shot = app.shots.filter((s) => s.lang === "en")[1].file;
+      if (mine === pick) phone.replaceChildren(Object.assign(el("img"), { src: CATALOGUE + shot, alt: `${app.name} on a phone` }));
+      return;
+    }
+    const file = await fetch(CATALOGUE + app.file);
+    const { html } = await new Response(file.body.pipeThrough(new DecompressionStream("gzip"))).json();
+    if (mine !== pick) return;
+    const frame = Object.assign(el("iframe"), { title: app.name });
+    phone.replaceChildren(frame);
+    const values = (kept[id] ??= {});
+    quit = openCage(frame, {
+      html, dark: true, lang: "en", src: `${CATALOGUE}cage.html`,
+      values: () => values,
+      save: (changes) => { for (const [k, v] of Object.entries(changes)) v === null ? delete values[k] : (values[k] = v); },
+      stop: sorry,
+    });
+    setTimeout(() => frame.classList.add("on"), 250);
+  } catch {
+    shelf = undefined;
+    if (mine === pick) sorry();
+  }
+}
+for (const button of choices) button.addEventListener("click", () => {
+  openMini(button);
+  // Sur une colonne, l'app est plus bas que la liste.
+  if (mini.getBoundingClientRect().top > button.getBoundingClientRect().bottom) mini.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+});
+const approach = new IntersectionObserver((e) => {
+  if (!e[0].isIntersecting) return;
+  approach.disconnect();
+  // Au doigt, le plateau du jeu retiendrait la page qui défile : on commence par la liste de courses.
+  if (!pick) openMini(matchMedia("(hover: hover)").matches ? choices[0] : choices[1]);
+}, { rootMargin: "400px" });
+approach.observe(mini);
+
 // ── Le terminal ──────────────────────────────────────────
 const COMMANDS = ["git clone https://github.com/open-pokko/open-pokko.git", "cd open-pokko", "docker compose up -d"];
 const code = $("#terminal code");

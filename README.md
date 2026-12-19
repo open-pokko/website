@@ -15,7 +15,9 @@ What you see of the app is the app itself, running in the page with made-up data
 - `demo.html`, in the frame at the top, is the whole app. `cards/server.ts` answers in place of its server, in memory: nothing leaves the page.
 - The chat cards, the team tiles and the Pok maker are its own React components (`cards/entry.tsx`).
 
-Both are bundled into `demo/`. To refresh them after a change in the app, clone `open-pokko` next to this repository, run `npm install` in its `web` folder, then:
+- The mini-apps come straight from [the catalogue](https://github.com/open-pokko/mini-apps), published next to this site, and open in its cage with the made-up data of `apps.js`. The cage only answers a page at its own address: from a local folder, that part shows a link instead.
+
+The first two are bundled into `demo/`. To refresh them after a change in the app, clone `open-pokko` next to this repository, run `npm install` in its `web` folder, then:
 
 ```bash
 cd cards && npm install && npm run build

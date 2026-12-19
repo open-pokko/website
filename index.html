@@ -25,6 +25,7 @@
   <a class="wordmark" href="#top" aria-label="Open-Pokko home"><span class="pok" data-pok="pip"></span><span><span class="dim">open-</span>pokko</span></a>
   <nav aria-label="Main">
     <a href="#answers">Answers</a>
+    <a href="#mini-apps">Mini-apps</a>
     <a href="#features">Features</a>
     <a href="#hatch">Make a Pok</a>
     <a href="#family">Family</a>
@@ -112,6 +113,32 @@
     </figure>
     </div>
   </div>
+</section>
+
+<!-- Les mini-apps : les vraies, celles du catalogue, dans leur cage (main.js). -->
+<section id="mini-apps" class="section minis">
+  <div>
+    <h2 class="reveal">Ask for an app, and keep it.</h2>
+    <p class="sub reveal">A Pok makes it right in the chat. Keep it, and it remembers what you write, on your computer and your phone. Want a weekly chart in it? Just ask: the app changes, your data stays.</p>
+    <div class="shelf reveal" role="group" aria-label="Try a mini-app">
+      <button type="button" data-app="merge" data-by="pip" data-ask="Make me a little game with the Poks." aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#EAB308"/><path fill="#0B0B0D" d="M12 7.46c4.3 0 7.31 2.67 7.31 6.15S16.13 19.28 12 19.28 4.69 17.05 4.69 13.61 7.7 7.46 12 7.46zM12.26 7.71c-0.21 -1.5 0.6 -2.58 2.15 -2.79c0.09 1.55 -0.73 2.58 -2.15 2.79zM11.48 11.46a0.9 1.42 0 0 0 0 2.84a0.9 1.42 0 0 0 0 -2.84zM15.1 11.46a0.9 1.42 0 0 0 0 2.84a0.9 1.42 0 0 0 0 -2.84z"/></svg><span><b>Merge</b>A game</span></button>
+      <button type="button" data-app="groceries" data-by="kumo" data-ask="I need a shopping list that sorts itself." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#22C55E"/><path fill="#0B0B0D" d="M6.7 10.8a5.3 5.3 0 0 1 10.6 0h1.1a1.3 1.3 0 0 1 1.27 1.57l-1.12 5.1A2.6 2.6 0 0 1 16 19.5H8a2.6 2.6 0 0 1-2.55-2.03l-1.12-5.1A1.3 1.3 0 0 1 5.6 10.8zM8.9 10.8h6.2a3.1 3.1 0 0 0-6.2 0z"/></svg><span><b>Groceries</b>Sorted by aisle</span></button>
+      <button type="button" data-app="workout" data-by="tora" data-ask="Make me an app to track my workouts." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#F97316"/><path fill="#0B0B0D" d="M6.6 7.5a1.1 1.1 0 0 1 2.2 0v3.4h6.4V7.5a1.1 1.1 0 0 1 2.2 0v9a1.1 1.1 0 0 1-2.2 0v-3.4H8.8v3.4a1.1 1.1 0 0 1-2.2 0zM3.8 10a1 1 0 0 1 2 0v4a1 1 0 0 1-2 0zM18.2 10a1 1 0 0 1 2 0v4a1 1 0 0 1-2 0z"/></svg><span><b>Workout</b>Set by set</span></button>
+      <button type="button" data-app="focus" data-by="red" data-ask="Build me a timer that keeps me on task." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#EF4444"/><path fill="#0B0B0D" d="M12 5a7 7 0 1 1-7 7a1.2 1.2 0 0 1 2.4 0A4.6 4.6 0 1 0 12 7.4v3.2a1.4 1.4 0 1 1-1.4 0V6.2A1.3 1.3 0 0 1 12 5z"/></svg><span><b>Focus</b>Work in blocks</span></button>
+      <button type="button" data-app="split" data-by="mochi" data-ask="How do we split the costs of our trip?" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#3B82F6"/><path fill="#0B0B0D" d="M10.9 5.1v13.8a7 7 0 0 1 0-13.8zM13.1 5.1a7 7 0 0 1 0 13.8z"/></svg><span><b>Split</b>Who owes whom</span></button>
+      <button type="button" data-app="flashcards" data-by="nori" data-ask="Turn my Spanish notes into flashcards." aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#A78BFA"/><path fill="#0B0B0D" d="M8 4.500h8a1 1 0 0 1 0 2H8a1 1 0 0 1 0-2zM7 8h10a2.5 2.5 0 0 1 2.5 2.500v6a2.5 2.5 0 0 1-2.5 2.500H7a2.5 2.5 0 0 1-2.5-2.500v-6A2.5 2.5 0 0 1 7 8z"/></svg><span><b>Flashcards</b>Before you forget</span></button>
+    </div>
+    <div class="ctas reveal">
+      <a class="pill pill-solid lg" href="https://open-pokko.github.io/mini-apps/">Browse the catalogue</a>
+      <a class="pill pill-ghost lg" href="https://github.com/open-pokko/open-pokko/blob/main/docs/mini-apps.md">Read the guide</a>
+    </div>
+    <p class="note reveal">Each app runs locked in: no Internet, no access to your account. Share yours as a single file.</p>
+  </div>
+  <figure class="answer reveal" id="mini">
+    <figcaption>Make me a little game with the Poks.</figcaption>
+    <div class="reply"><span class="pok" data-pok="pip" data-look></span><div class="phone"><noscript><p>Trying an app needs JavaScript.</p></noscript></div></div>
+    <p class="note">The real app, with made-up data. Go on, use it: here, it forgets everything when you leave.</p>
+  </figure>
 </section>
 
 <section id="features" class="section">
@@ -253,6 +280,7 @@
     <a class="repo" href="https://github.com/open-pokko/chirp"><span class="pok" data-pok="chirp" data-look></span><b>Chirp</b><span>A voice and ears, on your own machine.</span><span class="go" aria-hidden="true">↗</span></a>
     <a class="repo" href="https://github.com/open-pokko/den"><span class="pok" data-pok="kumo" data-look></span><b>Den</b><span>A shared memory, in linked Markdown notes.</span><span class="go" aria-hidden="true">↗</span></a>
     <a class="repo" href="https://github.com/open-pokko/shop"><span class="pok" data-pok="heart" data-look></span><b>Shop</b><span>Poks made by the community, checked before they move in.</span><span class="go" aria-hidden="true">↗</span></a>
+    <a class="repo" href="https://github.com/open-pokko/mini-apps"><span class="pok" data-pok="violet" data-look></span><b>Mini-apps</b><span>Small apps to install in one click, signed and locked in.</span><span class="go" aria-hidden="true">↗</span></a>
   </div>
 </section>
 
