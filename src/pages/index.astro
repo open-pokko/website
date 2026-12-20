@@ -11,7 +11,7 @@ import Base from "../layouts/Base.astro";
 const base = import.meta.env.BASE_URL;
 const [weather, inbox, chart, agenda, web] = ANSWERS;
 ---
-<Base title="Open-Pokko · Your own crew of AI agents" description="Poks are AI agents you host yourself. They chat, remember, use your tools, work on a computer of their own, and ask before acting. Free and open source." social="AI agents you host yourself. They chat, remember, use your tools and ask before acting. Free and open source.">
+<Base title="Open-Pokko · Your own crew of AI agents" description="Poks are AI agents you host yourself. They chat, remember, use your tools, work on a computer of their own, and ask before acting. Free and source-available." social="AI agents you host yourself. They chat, remember, use your tools and ask before acting. Free and source-available.">
 <link slot="head" rel="preload" as="image" href={`${base}assets/crew/hero.webp`} fetchpriority="high">
 
 <a class="skip" href="#main">Skip to content</a>
@@ -30,7 +30,7 @@ const [weather, inbox, chart, agenda, web] = ANSWERS;
       <a class="pill pill-solid lg" href="#start" data-cheer>Get started</a>
       <a class="pill pill-ghost lg" href={REPO}>View on GitHub</a>
     </div>
-    <p class="note">Free and open source, under the MIT license.</p>
+    <p class="note">Free and source-available, under the MITNC-1.0 license.</p>
   </div>
 </section>
 
@@ -185,7 +185,7 @@ const [weather, inbox, chart, agenda, web] = ANSWERS;
 
 <footer class="footer">
   <span class="wordmark small"><Pok name="pip" /><span><span class="dim">open-</span>pokko</span></span>
-  <span>MIT licensed · made by its contributors</span>
+  <span>MITNC-1.0 licensed · made by its contributors</span>
   <nav aria-label="Footer">
     <a href={GITHUB}>GitHub</a>
     <a href="https://x.com/openpokko">X @openpokko</a>

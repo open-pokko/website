@@ -66,4 +66,4 @@ Service logos as in the app (paths from gilbarbara/logos and Simple Icons, CC0);
 
 ## License
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE): MIT-style terms for everyone except Anthropic, PBC. It is source-available, not an OSI-approved open source license. Third-party code keeps its own license, and versions published before this change stay under MIT.

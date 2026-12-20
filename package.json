@@ -2,7 +2,7 @@
   "name": "open-pokko-website",
   "private": true,
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=22.23.4"
   },
