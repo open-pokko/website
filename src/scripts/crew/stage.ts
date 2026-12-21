@@ -1,6 +1,6 @@
 // Le plateau : une seule scène WebGL pour toute la page. Le canvas passe d'un décor à l'autre, et dort quand aucun n'est à l'écran.
 import {
-  AmbientLight, BackSide, BoxGeometry, CanvasTexture, Color, CustomBlending, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  BackSide, BoxGeometry, CanvasTexture, Color, CustomBlending, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   MathUtils, NeutralToneMapping, OneFactor, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Raycaster, Scene as World, SphereGeometry, SpotLight,
   Sprite, SpriteMaterial, SRGBColorSpace, SrcAlphaFactor, TextureLoader, Vector2, Vector3, Vector4, WebGLRenderer, ZeroFactor, type Texture,
 } from "three";
@@ -63,7 +63,7 @@ export class Stage {
   private centre = new Vector3(0, 2, 0);
   private day = 1;
   private key = new SpotLight("#fff", 2.6, 0, 0.62, 0.9, 0);
-  private ambient = new AmbientLight("#aab4d0", 0.16);
+  private ambient = new HemisphereLight("#cdd4ea", "#ffd9c2", 0.5);
   private rims = [new DirectionalLight("#e8eeff", 1.5), new DirectionalLight("#fff3e6", 1.1)];
   private lamp = new PointLight("#dfe8ff", 0, 9, 1.3); // l'écran de Nori
   private glowLight = new PointLight("#fff6ea", 5, 0, 1.5);
@@ -131,7 +131,7 @@ export class Stage {
   // Le sol : on n'en voit que la lumière qu'il reçoit, les ombres, et la couleur des Poks posés dessus.
   private ground() {
     const uniforms = { uSeats: { value: Array.from({ length: SEATS }, () => new Vector4()) }, uTints: { value: Array.from({ length: SEATS }, () => new Color()) }, uPool: { value: 1 }, uMid: { value: new Vector2() }, uWide: { value: 5 } };
-    const material = new MeshStandardMaterial({ color: "#26262c", roughness: 0.72, metalness: 0, envMapIntensity: 0, ...additive });
+    const material = new MeshStandardMaterial({ color: "#201f25", roughness: 0.72, metalness: 0, envMapIntensity: 0, ...additive });
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);
       shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vGround;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvGround = vec2(position.x, -position.y);");
@@ -144,7 +144,7 @@ export class Stage {
             vec2 d = (vGround - s.xy) / s.w;
             float r = dot(d, d), high = exp(-s.z * 1.6);
             tint += uTints[i] * exp(-r * 1.5) * high;
-            shade *= 1. - .82 * exp(-r * 7.) * high;
+            shade *= 1. - .82 * exp(-r * 6.) * high * (1. - .35 * smoothstep(.0, .3, r));
           }
           vec2 q = (vGround - uMid) / vec2(uWide, uWide * .62);
           float pool = exp(-dot(q, q) * 1.7);
@@ -157,7 +157,7 @@ export class Stage {
         .replace("#include <dithering_fragment>", "gl_FragColor.rgb = max(vec3(0.), gl_FragColor.rgb + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255. * step(.002, gl_FragColor.r + gl_FragColor.g + gl_FragColor.b));");
     };
     const plane = new Mesh(new PlaneGeometry(30, 16), material);
-    plane.rotation.x = -Math.PI / 2; plane.receiveShadow = true; plane.renderOrder = -1;
+    plane.rotation.x = -Math.PI / 2; plane.renderOrder = -1;
     this.world.add(plane);
     return uniforms;
   }
@@ -338,7 +338,7 @@ export class Stage {
     this.key.target.position.set(spark.x * 0.08, mid.y * 0.55, 0);
     this.key.angle = clamp(Math.atan((this.play.box[0] * 0.62) / 10.5), 0.3, 0.75);
     this.key.intensity = 2.9 * day; this.key.color.setRGB(1, 0.975, 0.945).lerp(this.moon, 1 - this.day);
-    this.ambient.intensity = 0.12 + 0.06 * day;
+    this.ambient.intensity = 0.14 + 0.62 * day; // le sol renvoie un peu de lumière sous les ventres
     this.world.environmentIntensity = 0.1 + 0.42 * day;
     this.rims[0].intensity = (behind ? 2.9 : 2.1) * (0.28 + 0.72 * day); this.rims[1].intensity = (behind ? 2.6 : 1.6) * (0.2 + 0.8 * day);
     this.glowLight.intensity = behind ? 16 : this.name === "night" ? 5.5 : 4.2;
@@ -371,6 +371,7 @@ export class Stage {
     this.frame(dt); this.place(dt); this.direct(dt); this.light(dt);
     this.view.copy(this.sparkAt).applyMatrix4(this.camera.matrixWorldInverse);
     for (const p of this.poks.values()) { p.alive = this.still ? 0 : Math.min(1, p.alive + dt * 0.8); p.update(dt, this.view); }
+    for (const p of this.poks.values()) if (p.root.visible) p.crowd(this.poks.values(), this.camera.matrixWorldInverse);
     this.renderer.render(this.world, this.camera);
   }
 
@@ -426,6 +427,7 @@ export class Stage {
       const dx = q.at.x - p.at.x, dy = q.at.y - p.at.y, near = Math.hypot(dx, dy) / (p.size + q.size);
       if (near > 0.75) continue;
       if (dy > 0.3) q.hop(0.3, 0.07); else { q.shove(Math.sign(dx) * 1.6); q.nudge(-1.2); }
+      q.wonder = 1;
     }
   }
   pokeAt(x: number, y: number) { const p = this.hit(x, y); if (p) this.poke(p); return Boolean(p); }

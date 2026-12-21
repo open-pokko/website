@@ -32,7 +32,7 @@ function soften(r: Float32Array, width: number) {
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 function inflate({ cx, cy, r }: Polar, ox: number, oy: number, depth: number, puff: number, centre = 0) {
-  const round = soften(r, 16), edge = soften(r, 1.2);
+  const round = soften(r, 22), edge = soften(r, 1.2);
   const mean = r.reduce((a, b) => a + b, 0) / r.length;
   const D = mean * depth;
   const pos = new Float32Array((AROUND + 1) * (ACROSS + 1) * 3);
@@ -42,7 +42,7 @@ function inflate({ cx, cy, r }: Polar, ox: number, oy: number, depth: number, pu
     const s = Math.pow(Math.sin(phi), puff), c = Math.sign(Math.cos(phi)) * Math.pow(Math.abs(Math.cos(phi)), puff);
     for (let i = 0; i <= AROUND; i++) {
       const a = i % AROUND, t = (a / AROUND) * 2 * Math.PI;
-      const radius = (round[a] + (edge[a] - round[a]) * smooth(0.25, 1, s)) * s;
+      const radius = (round[a] + (edge[a] - round[a]) * smooth(0.5, 1, s)) * s;
       pos[n++] = (cx + Math.cos(t) * radius - ox) * UNIT;
       pos[n++] = (oy - (cy + Math.sin(t) * radius)) * UNIT;
       pos[n++] = (c * D + centre) * UNIT;
@@ -87,7 +87,7 @@ export function bodyOf(name: string): Body {
   let foot = -Infinity;
   outline.r.forEach((r, i) => { foot = Math.max(foot, outline.cy + Math.sin((i / AROUND) * 2 * Math.PI) * r); });
   const ox = 20;
-  const round = shape === "circle" ? [0.94, 1] : [0.8, 0.9];
+  const round = shape === "circle" ? [0.94, 1] : [0.86, 0.92];
   const body: Body = {
     geometry: inflate(outline, ox, foot, round[0], round[1]), stem: new Vector3(), eye: eye as [number, number], origin: [ox, foot],
     centre: (foot - outline.cy) * UNIT,

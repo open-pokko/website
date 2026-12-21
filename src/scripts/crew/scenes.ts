@@ -16,7 +16,7 @@ export type Scene = {
 // La pile de l'ouverture : les mesures de l'ancien dessin (640 × 500), posées dans l'espace.
 const PILE: [Name, left: number, top: number, width: number, roll: number, z: number][] = [
   ["pip", -1.6, 58, 35.9, 0, 0.35], ["tora", 29.4, 71, 26.6, -3, 0.5], ["heart", 51.6, 64, 31.2, 0, 0.1], ["red", 76.6, 73, 23.4, 0, 0.45],
-  ["white", 17.2, 39.8, 29.7, 0, -0.05], ["green", 42.2, 38.2, 29.7, -7, 0.1], ["mochi", 67.2, 41, 26.6, 8, -0.05], ["violet", 53.1, 11, 28.1, 16, -0.05], ["cyan", 25, 33.2, 11, 0, 0.1],
+  ["white", 17.2, 39.8, 29.7, 0, -0.05], ["green", 42.2, 38.2, 29.7, -7, 0.1], ["mochi", 67.2, 41, 26.6, 8, -0.05], ["violet", 54.4, 15.6, 28.1, 14, 0], ["cyan", 25.4, 31.6, 12.5, 0, 0.1],
 ];
 const pile = () => Object.fromEntries(PILE.map(([name, left, top, width, roll, z]) => {
   const size = width * 0.064, { origin } = bodyOf(CREW[name].shape);

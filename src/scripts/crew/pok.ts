@@ -1,8 +1,8 @@
 // Un Pok vivant : il saute, s'écrase, s'étire, cligne des yeux et suit quelque chose du regard.
-import { Group, MathUtils, Matrix4, Mesh, Vector3 } from "three";
+import { Group, MathUtils, Matrix4, Mesh, Vector3, type Color, type Vector4 } from "three";
 import type { Look } from "../../data/crew";
 import { bodyOf, type Body } from "./body";
-import { skin, wear, type Skin } from "./skin";
+import { NEAR, skin, wear, type Skin } from "./skin";
 
 const { clamp, lerp } = MathUtils;
 export type Mood = "awake" | "asleep";
@@ -35,13 +35,15 @@ export class Pok {
   private offSpeed = new Vector3();
   private turn = 0; private tilt = 0; private yaw = 0; private roll = 0;
   private open = 1; private happy = 0; private joy = 0; private blink = 2; private lid = 0;
+  private idle = 3; private glance = new Vector3(); private cock = 0; private wide = 0; private sleep = 0;
+  wonder = 0; // surpris ou curieux : les yeux s'agrandissent, le temps que ça passe
   private clock: number;
   private speed = 0;
 
   constructor(public name: string, look: Look) {
     let seed = 7;
     for (const c of name) seed = (seed * 31 + c.charCodeAt(0)) % 997;
-    this.clock = seed; this.blink = 1 + (seed % 40) / 10;
+    this.clock = seed; this.blink = 1 + (seed % 40) / 10; this.idle = 1.5 + (seed % 60) / 12;
     this.root.matrixAutoUpdate = false;
     this.mesh.material = this.material; this.leaf.material = this.leafMaterial;
     this.leaf.matrixAutoUpdate = false;
@@ -143,15 +145,25 @@ export class Pok {
     const tall = (1 + this.squash.x + breath) * (1 + stretch);
     const wide = 1 / Math.sqrt(tall);
 
+    // Rien à faire : il jette un œil ailleurs, penche la tête, sautille. Chacun à son moment.
+    this.wonder = Math.max(0, this.wonder - dt); this.idle -= dt * this.alive;
+    if (this.idle < 0) {
+      this.idle = 2.5 + Math.random() * 5;
+      const dice = Math.random();
+      if (!asleep && dice < 0.45) this.glance.set((Math.random() - 0.5) * 9, (Math.random() - 0.35) * 3, 0);
+      else if (!asleep && dice < 0.75) { this.cock = (Math.random() < 0.5 ? -1 : 1) * 0.13; this.wonder = 1.3; }
+      else if (!asleep && dice < 0.9 && !this.busy) this.nudge(-2.6); // un petit rebond sur place
+    }
+    this.glance.multiplyScalar(Math.exp(-dt * 0.8)); this.cock *= Math.exp(-dt * 0.9);
     // Le regard : la tête tourne un peu, le visage glisse dessus, les yeux arrivent avant.
-    const dx = this.target.x - this.at.x - this.off.x, dy = this.target.y - this.at.y - this.off.y - this.centre, dz = Math.max(1.6, this.target.z - this.at.z);
+    const dx = this.target.x + this.glance.x - this.at.x - this.off.x, dy = this.target.y + this.glance.y - this.at.y - this.off.y - this.centre, dz = Math.max(1.6, this.target.z - this.at.z);
     const turn = asleep ? 0.35 : clamp(dx / dz / 1.15, -1, 1), tilt = asleep ? -0.5 : clamp(dy / dz / 1.15, -1, 1);
     this.turn = lerp(this.turn, turn, ease(7, dt)); this.tilt = lerp(this.tilt, tilt, ease(7, dt));
     this.yaw = lerp(this.yaw, this.home.yaw + this.turn * 0.3, ease(5, dt));
-    this.roll = lerp(this.roll, this.home.roll, ease(6, dt));
+    this.roll = lerp(this.roll, this.home.roll + this.cock, ease(5, dt));
 
     // Les paupières.
-    this.blink -= dt;
+    this.blink -= dt * this.alive; // pas de clin d'œil sur les photos
     if (this.blink < 0) { this.lid = 1; this.blink = Math.random() < 0.18 ? 0.22 : 2 + Math.random() * 4.5; }
     this.lid = Math.max(0, this.lid - dt / 0.16);
     this.open = lerp(this.open, asleep ? 0 : 1, ease(asleep ? 4 : 12, dt));
@@ -159,6 +171,9 @@ export class Pok {
     this.happy = lerp(this.happy, this.joy > 0 && this.joy < 1.2 ? 1 : 0, ease(18, dt));
     const face = this.material.face;
     face.uOpen.value = this.open * (1 - Math.sin(this.lid * Math.PI) * 0.94);
+    this.sleep = lerp(this.sleep, asleep ? 1 : 0, ease(asleep ? 3 : 14, dt)); face.uSleep.value = this.sleep > 0.5 ? 1 : 0;
+    this.wide = lerp(this.wide, this.wonder > 0 ? 1 : 0, ease(12, dt)); face.uOpen.value *= 1 + this.wide * 0.14;
+    face.uShine.value.set(-0.24 + this.turn * 0.2, -0.4 - this.tilt * 0.1);
     face.uHappy.value = this.happy > 0.5 ? 1 : 0;
     face.uTalk.value = lerp(face.uTalk.value, this.talk ? Math.abs(Math.sin(this.clock * 9.5) * Math.sin(this.clock * 5.3)) * 0.9 + 0.1 : 0, ease(26, dt));
     const [ex, ey] = this.body.eye;
@@ -182,6 +197,19 @@ export class Pok {
     }
     this.material.face.uSpark.value.copy(spark); this.leafMaterial.face.uSpark.value.copy(spark);
   }
+
+  // Ses voisins les plus proches : leur ombre et leur couleur se posent sur lui.
+  crowd(others: Iterable<Pok>, view: Matrix4) {
+    const close = [...others].filter((q) => q !== this && q.root.visible).map((q) => ({ q, d: q.at.distanceTo(this.at) - q.size * 0.4 })).sort((m, n) => m.d - n.d);
+    const { uNear, uNearTint } = this.material.face;
+    for (let i = 0; i < NEAR; i++) {
+      const spot = uNear.value[i] as Vector4, q = close[i]?.q;
+      if (!q) { spot.w = 0; continue; }
+      this.seat.set(q.at.x + q.off.x, q.at.y + q.off.y + q.centre, q.at.z).applyMatrix4(view);
+      spot.set(this.seat.x, this.seat.y, this.seat.z, q.size * 0.4); (uNearTint.value[i] as Color).copy(q.material.color);
+    }
+  }
+  private seat = new Vector3();
 
   glow(amount: number) { this.material.face.uGlow.value = this.leafMaterial.face.uGlow.value = amount; }
 
