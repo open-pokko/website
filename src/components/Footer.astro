@@ -1,0 +1,24 @@
+---
+import { CATALOGUE, DISCORD, GITHUB, NEST, REPO, X } from "../data/links";
+import Pok from "./Pok.astro";
+const base = import.meta.env.BASE_URL;
+const columns: [string, [string, string][]][] = [
+  ["Product", [["Features", `${base}#day`], ["Mini-apps", CATALOGUE], ["Shop", `${GITHUB}/shop`], ["Desktop app", NEST], ["Changelog", `${base}changelog/`]]],
+  ["Docs", [["Installation", `${base}docs/installation/`], ["Connectors", `${base}docs/connectors/`], ["On your phone", `${base}docs/phone/`], ["Missions", `${base}docs/missions/`], ["All guides", `${base}docs/`]]],
+  ["Community", [["Discord", DISCORD], ["GitHub", GITHUB], ["Discussions", `${REPO}/discussions`], ["Contribute", `${GITHUB}/.github/blob/main/CONTRIBUTING.md`], ["X", X]]],
+  ["Good to know", [["License", `${REPO}/blob/main/LICENSE`], ["Security", `${GITHUB}/.github/blob/main/SECURITY.md`], ["Code of conduct", `${GITHUB}/.github/blob/main/CODE_OF_CONDUCT.md`]]],
+];
+---
+<footer class="footer">
+  <div class="foot">
+    <div class="foot-brand">
+      <a class="wordmark" href={`${base}#top`} aria-label="Open-Pokko home"><Pok name="pip" look /><span><span class="dim">open-</span>pokko</span></a>
+      <p>Your own crew of AI agents, on your own server.</p>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      {columns.map(([title, links]) => <div><h2>{title}</h2><ul>{links.map(([name, to]) => <li><a href={to}>{name}</a></li>)}</ul></div>)}
+    </nav>
+  </div>
+  <p class="giant lit" aria-hidden="true">open-pokko</p>
+  <p class="fine"><span>MITNC-1.0 licensed, made by its contributors.</span><span>No cookies, no trackers on this site.</span></p>
+</footer>

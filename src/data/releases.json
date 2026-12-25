@@ -1,0 +1,200 @@
+[
+  {
+    "product": "nest",
+    "tag": "v0.6.2",
+    "name": "Pokko Nest 0.6.2",
+    "date": "2026-12-21T20:54:43Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.6.2",
+    "early": false,
+    "body": "## Fix\n\n- **On Linux, a cleaner fix for the frozen window.** In 0.6.1, Nest stopped waiting for the desktop between two pictures. Under GNOME, that filled the system journal with warnings. Nest now waits for the desktop again, and if the answer never comes, it carries on by itself within about a second.\n\nIf the window still freezes for you, [open an issue](https://github.com/open-pokko/nest/issues) with your desktop and your graphics card.\n\nNothing changes on Windows and macOS. The launcher installs this version when you open Nest. The files appear about 20 minutes after publication, once every system is built."
+  },
+  {
+    "product": "nest",
+    "tag": "v0.6.1",
+    "name": "Pokko Nest 0.6.1",
+    "date": "2026-12-21T16:03:54Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.6.1",
+    "early": false,
+    "body": "## Fix\n\n- **On Linux, the window should no longer freeze.** Under GNOME, Nest waited for the desktop to confirm each picture before drawing the next one. When the desktop forgot one, for example while you resized the window, Nest looked frozen although it was still working. It no longer waits.\n\nIf it still freezes for you, [open an issue](https://github.com/open-pokko/nest/issues) with your desktop and your graphics card.\n\nNothing changes on Windows and macOS. From 0.6.0, the launcher installs this version when you open Nest. The files appear about 20 minutes after publication, once every system is built."
+  },
+  {
+    "product": "nest",
+    "tag": "v0.6.0",
+    "name": "Pokko Nest 0.6.0",
+    "date": "2026-12-21T14:57:49Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.6.0",
+    "early": false,
+    "body": "## A launcher\n\n- **Always up to date.** Nest now opens with a small window that looks for a new version, installs it, restarts, then opens the app. When there is nothing new, it takes about a second.\n- **It never keeps you waiting.** GitHub does not answer, or the download gets stuck: Nest opens the version you have. If the download is long, press *Open without waiting*.\n- No Pok starts working on your computer before the update is settled. While Nest is running, it still asks before updating.\n- Started with the computer, Nest goes straight near the clock, as before. Installed from the `.deb`, it still points you to the download page.\n\n## Fixes\n\n- No more white flash when the window opens.\n- On Linux, the Pok of the welcome screen is no longer cut.\n\nYour version of Nest offers this one by itself; the launcher takes care of the next ones. The files appear about 20 minutes after publication, once every system is built."
+  },
+  {
+    "product": "open-pokko",
+    "tag": "v0.3.4",
+    "name": "Open-Pokko 0.3.4: all your mail in one place, several Google accounts",
+    "date": "2026-12-21T13:21:01Z",
+    "url": "https://github.com/open-pokko/open-pokko/releases/tag/v0.3.4",
+    "early": false,
+    "body": "Your Poks read all your mail in one place, connect several Google accounts, and stop drowning in their own tools. They can also talk with your friends on Discord, and install their own voice and notes.\n\n## Mail that just works\n\n- **Every mailbox at once.** \"Get my latest mail\" now covers each Gmail account you connected and the mailbox a Pok watches in Thunderbird. Each message says which one it came from, and a mailbox that doesn't answer is named instead of being skipped quietly.\n- **One way in.** With Gmail connected, a Pok no longer wanders off to Thunderbird or a browser to read it.\n\n## Several Google accounts\n\n- Give a Pok all your addresses: it prepares everything in the Google console, test users included, and answers with **one link per account**. Each link lasts 24 hours, works once, and only for the address it was made for. [How it works](https://github.com/open-pokko/open-pokko/blob/v0.3.4/docs/computer.md#several-google-accounts)\n- Reading covers all accounts together. Writing always asks which one.\n\n## Fewer tools, better answers\n\nWith eight Google services connected, a Pok used to receive about 67,000 tokens of tool descriptions with every message. It now gets the ones your request needs, around 9,000 to 18,000, and opens the rest by itself when it has to. Small models get lost far less, and every answer costs less.\n\n## Your Poks and your friends, on Discord\n\n- **A Pok can hold a conversation with your friends** in private messages and bring back what they said. You approve the exact first message, and in those chats it only knows what the card says: not your calendar, not its memory of you.\n- **Finding a date** with someone who only has Discord.\n\nThis one is brand new: tell us how it goes. [Details](https://github.com/open-pokko/open-pokko/blob/v0.3.4/docs/team.md#friends-through-discord)\n\n## The Poks' house\n\nOne page for everything around Open-Pokko, with voice ([Pokko Chirp](https://github.com/open-pokko/chirp)) and notes ([Pokko Den](https://github.com/open-pokko/den)) installed in one click.\n\n## Also\n\n- The small logo is the mascot again, sharp at its real size.\n\n## Update\n\nSettings → Updates → **Update**. Your data stays where it is.\n\nTo install voice and notes in one click, an existing install also needs this once, in its folder, for two new networks:\n\n```bash\ngit pull && docker compose up -d\n```\n\nNew here? You need Docker with Compose v2:\n\n```bash\ngit clone https://github.com/open-pokko/open-pokko.git && cd open-pokko\ndocker compose up -d\n```\n\nThen open http://localhost:3000. [Full guide](https://github.com/open-pokko/open-pokko/blob/v0.3.4/docs/installation.md)\n\nFound a bug? [Open an issue](https://github.com/open-pokko/open-pokko/issues). Want to build it with us? We're looking for maintainers: [join the Discord](https://discord.gg/SmmC2MztSM)."
+  },
+  {
+    "product": "open-pokko",
+    "tag": "v0.3.3",
+    "name": "Open-Pokko 0.3.3: see what a command would change, and undo it",
+    "date": "2026-12-20T22:20:39Z",
+    "url": "https://github.com/open-pokko/open-pokko/releases/tag/v0.3.3",
+    "early": false,
+    "body": "Pokko Nest 0.5.0 can now try a command before you approve it, and undo what it changed. This version shows it in Open-Pokko.\n\n## See before you say yes\n\n- **The card says what would change.** When a Pok wants to run a command on your computer, the approval card shows what the trial found: \"Deletes 12 files\", \"Moves 7 items\", with the names.\n- **One Undo for everything.** Files changed on your computer go through the same *Undo* as the rest: the same button under the answer, the same Journal, the same \"undo that\". What comes back only in part says so.\n\nIt needs [Pokko Nest 0.5.0](https://github.com/open-pokko/nest/releases/tag/v0.5.0). Trying a command first works on Linux; on macOS and Windows, Undo covers the files a Pok writes itself.\n\n## Update\n\nSettings → Updates → **Update**. Your data stays where it is.\n\nNew here? You need Docker with Compose v2:\n\n```bash\ngit clone https://github.com/open-pokko/open-pokko.git && cd open-pokko\ndocker compose up -d\n```\n\nThen open http://localhost:3000. [Full guide](https://github.com/open-pokko/open-pokko/blob/v0.3.3/docs/installation.md)\n\nFound a bug? [Open an issue](https://github.com/open-pokko/open-pokko/issues). Want to build it with us? We're looking for maintainers: [join the Discord](https://discord.gg/SmmC2MztSM)."
+  },
+  {
+    "product": "nest",
+    "tag": "v0.5.0",
+    "name": "Pokko Nest 0.5.0",
+    "date": "2026-12-20T22:20:38Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.5.0",
+    "early": false,
+    "body": "## A safety net for your files\n\n- **See before you say yes.** On Linux, a command that needs your approval is first tried away from your files. The card then says what it would really do: \"Deletes 12 files\", \"Moves 7 items\". You decide on consequences, not on a command. The trial has no Internet, no keys and no passwords, and lasts at most 6 seconds.\n- **Undo for 7 days.** What a Pok deletes, moves, rewrites or creates on your computer is kept aside. Press *Undo* in the activity log of Nest or in the Journal of Open-Pokko, or just say \"undo that\". What you changed yourself since then is left alone, and named.\n- Trying needs [bubblewrap](https://github.com/containers/bubblewrap) 0.11 or later. On macOS and Windows, the card stays as before, and Undo covers the files a Pok writes itself. You can turn the safety net off in the settings.\n\n[How it works](https://github.com/open-pokko/nest/blob/v0.5.0/README.md#a-safety-net)\n\n## Stricter in Auto mode\n\n- A file name that is really a link to a key or a password now asks, like the key itself.\n- More files that run by themselves (shell, Git, editor and session settings, your own programs folder) ask before being written.\n- Brave, Edge, Vivaldi, Opera, Thunderbird, cloud tools and KWallet ask before being read, like Chrome and Firefox.\n\n## Fixes\n\n- The tray menu no longer freezes the window, and Quit no longer hangs.\n- Pause, removing a Pok and Quit stop the commands still running.\n- Nest restarts after an update instead of stopping.\n- An address that answers but is not Open-Pokko (hotel Wi-Fi, for one) is no longer asked again and again.\n- A result is no longer lost when the network drops for a moment, nor the end of a long output, nor a file over 15 MB.\n- Started with the computer before the network, Nest opens its window a little later instead of failing.\n- A program left printing in the background no longer holds the answer, and Poks reading the screen at the same time all get their text.\n- Smaller ones: an address copied from the browser is understood, a long text typed in a page is no longer cut, links opened from the AppImage work, and the activity log reads in English too.\n\nThe card and Undo in Open-Pokko need Open-Pokko 0.3.3 or later. Your version of Nest offers this one by itself. The files appear about 20 minutes after publication, once every system is built."
+  },
+  {
+    "product": "open-pokko",
+    "tag": "v0.3.2",
+    "name": "Open-Pokko 0.3.2: share from your iPhone, and a round of fixes",
+    "date": "2026-12-20T21:17:11Z",
+    "url": "https://github.com/open-pokko/open-pokko/releases/tag/v0.3.2",
+    "early": false,
+    "body": "Share from your iPhone straight to a Pok, and a round of fixes all over the app.\n\n## Share from your iPhone\n\n- **📲 Share → Pokko.** Settings → Phone walks you through it in three steps: pick a Pok, copy its private address, add the shortcut. A **Test** button tells you whether it works, and why not.\n- **🔒 What you share is read, never obeyed.** A shared text that says \"remind me tomorrow\" or \"@Pok\" is something to look at, not an order.\n- **🔁 A new address in one tap.** The old one stops working at once.\n\n[Guide](https://github.com/open-pokko/open-pokko/blob/v0.3.2/docs/phone.md)\n\n## Fixes\n\n- **👥 Groups:** the list of people follows the team, and everyone in a group can open its files. They go away with the group.\n- **💬 Chat:** long messages are no longer cut at 4,000 characters without a word, and a lost connection no longer offers to send again a message that was already answered.\n- **🧹 Poks:** deleting a Pok or clearing a chat really erases the conversation, even during a reply.\n- **⚙️ Workflows:** a step whose Pok was deleted fails once, instead of staying \"running\" and starting again.\n- **🌐 Web pages:** old encodings and accents written as `&eacute;` are read correctly.\n- **📱 Phone:** lists of apps fit the screen, and their buttons can be reached again.\n- **💬 Discord and Slack:** a Pok keeps the line breaks and code of a message, and reads `&`, `<` and links the way they were typed.\n\n## Update\n\nSettings → Updates → **Update**. Your data stays where it is.\n\nNew here? You need Docker with Compose v2:\n\n```bash\ngit clone https://github.com/open-pokko/open-pokko.git && cd open-pokko\ndocker compose up -d\n```\n\nThen open http://localhost:3000. [Full guide](https://github.com/open-pokko/open-pokko/blob/v0.3.2/docs/installation.md)\n\nFound a bug? [Open an issue](https://github.com/open-pokko/open-pokko/issues). Want to build it with us? We're looking for maintainers: [join the Discord](https://discord.gg/SmmC2MztSM)."
+  },
+  {
+    "product": "nest",
+    "tag": "v0.4.2",
+    "name": "Pokko Nest 0.4.2",
+    "date": "2026-12-19T23:58:19Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.4.2",
+    "early": false,
+    "body": "## Lighter, and safer with your tokens\n\n- **Your settings file is private from the start.** It holds the tokens that connect this computer. When it was created, other accounts of the same computer could read it for an instant. No longer. It is also replaced in one go: a crash or a full disk can't leave it half-written.\n- **A third smaller program**, from 15.5 to 10.3 MB. Downloads barely change, since most of their weight is the system's web engine.\n- **Quiet in the background.** With the settings open behind another window, Nest uses about 8 times less processor.\n- **Finds your Open-Pokko faster** when one of the addresses it tries never answers.\n- If the network drops while a result is on its way to a Pok, Nest sends it once more.\n\nYour version of Nest offers this one by itself. The files appear about 20 minutes after publication, once every system is built."
+  },
+  {
+    "product": "nest",
+    "tag": "v0.4.1",
+    "name": "Pokko Nest 0.4.1",
+    "date": "2026-12-19T20:14:08Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.4.1",
+    "early": false,
+    "body": "## Just the name of the machine\n\n- **Nest finds Open-Pokko by itself.** Pick a machine of your Tailscale, or write its name: Nest looks for the secure address (`https`) and the usual port, and keeps the one that answers. Before, it only tried one port, and failed when Open-Pokko was behind Tailscale's `https`.\n- A wrong port on a Tailscale machine no longer blocks you: the secure address is tried too.\n- Public addresses don't change: only what you wrote is called.\n\nNest 0.4.0 offers this version by itself. The files appear about 20 minutes after publication, once every system is built."
+  },
+  {
+    "product": "nest",
+    "tag": "v0.4.0",
+    "name": "Pokko Nest 0.4.0",
+    "date": "2026-12-19T19:50:37Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.4.0",
+    "early": false,
+    "body": "## Several Open-Pokkos at once\n\n- **Connect your computer to more than one Open-Pokko**: yours at home, one for work, a friend's. Open the settings (`Ctrl + ,`), then **Add an Open-Pokko**, and switch between them in two clicks.\n- **Each one has its own permissions.** Giving *No limits* to one changes nothing for the others. They all stay connected, even the ones you aren't looking at.\n- **Pause just one**, say the one from work in the evening, or all of them at once.\n- **Your server moved?** Change its address without signing in again. Your settings stay.\n- With several, notifications and the activity log say which Open-Pokko they are about.\n\nGood to know: they share the Poks' browser, so the accounts you sign in to there are available to every Open-Pokko you lend it to. Each address holds one account.\n\nYour current connection and settings are kept. Going back to 0.3.6 afterwards means signing in again.\n\nNest 0.3.6 offers this version by itself. The files appear about 20 minutes after publication, once every system is built."
+  },
+  {
+    "product": "open-pokko",
+    "tag": "v0.3.1",
+    "name": "Open-Pokko 0.3.1: better mini-apps, even with small models",
+    "date": "2026-12-19T16:21:58Z",
+    "url": "https://github.com/open-pokko/open-pokko/releases/tag/v0.3.1",
+    "early": false,
+    "body": "Mini-apps made by a Pok used to look plain, and broke easily with a small model. This version fixes both.\n\n## Mini-apps\n\n- **🎨 They look good, whatever the model.** The Pok no longer designs the page. It puts together ready-made pieces: cards, forms, lists, charts, calendars, timers, quizzes and games, in light and dark, on a phone or a computer.\n- **🧪 They are tried before you get them.** Your server opens the app in a real browser, with no Internet, taps its buttons, fills in its forms and opens it again. What breaks goes back to the model to be fixed.\n- **✏️ Changes are tried too.** For apps made this way, \"Add a monthly calendar\" gets the same test, and your data stays.\n\nJust ask: \"Make me an app to track my budget.\" Count one to three minutes, sometimes more when there is something to fix.\n\n[Guide](https://github.com/open-pokko/open-pokko/blob/v0.3.1/docs/mini-apps.md)\n\n## Update\n\nSettings → Updates → **Update**. Your data stays where it is.\n\nNew here? You need Docker with Compose v2:\n\n```bash\ngit clone https://github.com/open-pokko/open-pokko.git && cd open-pokko\ndocker compose up -d\n```\n\nThen open http://localhost:3000. [Full guide](https://github.com/open-pokko/open-pokko/blob/v0.3.1/docs/installation.md)\n\n## Good to know\n\n- Apps you already made don't change by themselves. Ask your Pok to make them again to get the new look; the new app starts empty.\n- The smallest models still fail sometimes. The Pok then tells you, and a simpler request or a bigger model helps.\n- Without Chromium on the server, the app's code is read but not tried. The Docker image includes it.\n\nFound a bug? [Open an issue](https://github.com/open-pokko/open-pokko/issues). Want to build it with us? We're looking for maintainers: [join the Discord](https://discord.gg/SmmC2MztSM)."
+  },
+  {
+    "product": "open-pokko",
+    "tag": "v0.3.0",
+    "name": "Open-Pokko 0.3.0: mini-apps",
+    "date": "2026-12-19T14:43:51Z",
+    "url": "https://github.com/open-pokko/open-pokko/releases/tag/v0.3.0",
+    "early": false,
+    "body": "# Open-Pokko 0.3.0: mini-apps\n\nAsk a Pok for a small app, keep it, and find it on your computer and your phone with everything you wrote in it.\n\n![The mini-apps catalogue](https://raw.githubusercontent.com/open-pokko/mini-apps/main/docs/banner.png)\n\n## Mini-apps\n\n- **🎮 Make one by asking.** \"Make me an app to track my workouts.\" Try it in the chat, click **Keep**, and it starts remembering.\n- **✏️ Change it by talking.** \"Add a weekly chart.\" Your data stays, and you can go back to any of the last 10 versions.\n- **🛍️ Install one.** Open **Marketplace → Mini-apps**. Six to start with: Workout, Focus, Groceries, Split, Flashcards and Merge. [Try them in your browser](https://open-pokko.github.io/mini-apps/)\n- **📦 Share yours.** Export it as a single `.pokapp` file. Your data isn't in it, unless you ask for it.\n- **🔒 Locked in.** An app has no Internet, no access to your account or to your other apps. The catalogue is signed, and your Pokko checks the signature and every file before installing.\n\n[Guide](https://github.com/open-pokko/open-pokko/blob/v0.3.0/docs/mini-apps.md) · [The .pokapp format](https://github.com/open-pokko/open-pokko/blob/v0.3.0/docs/pokapp.md) · [Propose an app](https://github.com/open-pokko/mini-apps/blob/main/CONTRIBUTING.md)\n\n## Update\n\nSettings → Updates → **Update**. There is no downtime and your data stays where it is.\n\nNew here? You need Docker with Compose v2:\n\n```bash\ngit clone https://github.com/open-pokko/open-pokko.git && cd open-pokko\ndocker compose up -d\n```\n\nThen open http://localhost:3000. [Full guide](https://github.com/open-pokko/open-pokko/blob/v0.3.0/docs/installation.md)\n\n## Good to know\n\n- Kept apps need a recent browser: Chrome or Edge 83, Safari 26, Firefox 148.\n- The first six apps don't have the **Reviewed** badge yet.\n- Using a computer with your Poks? [Pokko Nest 0.3.6](https://github.com/open-pokko/nest/releases/tag/v0.3.6) fixes the button that opens its settings.\n\nFound a bug? [Open an issue](https://github.com/open-pokko/open-pokko/issues). Want to build it with us? We're looking for maintainers: [join the Discord](https://discord.gg/SmmC2MztSM)."
+  },
+  {
+    "product": "nest",
+    "tag": "v0.3.6",
+    "name": "Pokko Nest 0.3.6",
+    "date": "2026-12-19T13:41:44Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.3.6",
+    "early": false,
+    "body": "## This computer's settings open again\n\n- The button for this computer's settings opened a broken page in your browser, at `nest.pokko.invalid`. It opens the settings in Nest again. This came with 0.3.5; Ctrl + , kept working.\n- Links to other sites still open in your browser.\n\nNest 0.3.5 offers this version by itself. The files appear about 20 minutes after publication, once every system is built."
+  },
+  {
+    "product": "open-pokko",
+    "tag": "v0.2.0",
+    "name": "Open-Pokko 0.2.0: the first release",
+    "date": "2026-12-19T01:23:21Z",
+    "url": "https://github.com/open-pokko/open-pokko/releases/tag/v0.2.0",
+    "early": false,
+    "body": "Open-Pokko is a crew of AI agents you host yourself. Each Pok has its own role, memory and face. They work together, use your tools, and ask before they act.\n\n![Open-Pokko](https://raw.githubusercontent.com/open-pokko/open-pokko/v0.2.0/assets/banner.png)\n\n## Highlights\n\n- **📱 On your phone.** Scan a code to install Open-Pokko like an app. With Tailscale, a private https address takes one click. On Android, share a link, a photo or a PDF straight to a Pok. On iPhone, it goes through a shortcut you set up once. [Guide](https://github.com/open-pokko/open-pokko/blob/v0.2.0/docs/phone.md)\n- **🔀 Workflows.** Several Poks in a row or side by side, with conditions, waits and approvals. Start them by hand, on a schedule or by a webhook.\n- **👥 Groups.** Put Poks and people in the same conversation, with @mentions for both.\n- **🖥️ A computer for each Pok.** A desktop on your server with [Pokko Burrow](https://github.com/open-pokko/burrow), or your own machine with [Pokko Nest](https://github.com/open-pokko/nest). Watch it live and take over when you want.\n- **📬 Answers you can use.** Mail, calendar, weather, files, web results, charts and tables show up as interactive cards in the chat.\n- **🔌 Your tools.** Google, Notion, Slack, Home Assistant, any mailbox, or your own MCP server.\n- **✋ You stay in charge.** Before sending an email or a message, a Pok shows you exactly what will go out, and you can edit it first.\n- **🤫 Quiet by default.** A Pok with nothing to report doesn't write to you.\n\nIn English and French, with the AI provider of your choice.\n\n## Install\n\nYou need Docker with Compose v2.\n\n```bash\ngit clone https://github.com/open-pokko/open-pokko.git && cd open-pokko\ndocker compose up -d\n```\n\nThe first start takes a few minutes, then open http://localhost:3000. [Full guide](https://github.com/open-pokko/open-pokko/blob/v0.2.0/docs/installation.md)\n\n## Already using it?\n\nSettings → Updates → **Update**. There is no downtime and your data stays where it is.\n\n## Good to know\n\nThis is a young project: things will still change before 1.0. The iPhone shortcut is new and still needs testing on more devices. Found a bug? [Open an issue](https://github.com/open-pokko/open-pokko/issues). Want to build it with us? We're looking for maintainers: [join the Discord](https://discord.gg/SmmC2MztSM)."
+  },
+  {
+    "product": "nest",
+    "tag": "v0.3.5",
+    "name": "Pokko Nest 0.3.5",
+    "date": "2026-12-18T01:29:17Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.3.5",
+    "early": false,
+    "body": "## Links open in your browser\n\n- A link to another site, or one meant for a new tab, now opens in your default browser. Until now, clicking it in Nest could do nothing.\n- Email links open in your mail app.\n- Open-Pokko's own pages stay in Nest.\n\n## Also new\n\n- Pip has its new look on the welcome and sign-in screens.\n\nNest 0.3.4 offers this version by itself. The files appear about 20 minutes after publication, once every system is built."
+  },
+  {
+    "product": "nest",
+    "tag": "v0.3.4",
+    "name": "Pokko Nest 0.3.4",
+    "date": "2026-12-17T22:11:32Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.3.4",
+    "early": false,
+    "body": "## Your Poks can use your Windows PC\n\n- Turn on **Mouse and keyboard** in the settings: your Poks see your main screen, click, type, use shortcuts and scroll, exactly as on Linux.\n- Windows doesn't ask anything more: the switch is your consent, and turning it off stops everything.\n- Programs run as administrator stay out of reach.\n\n## Fixed\n\n- Windows: opening the settings showed a white window that could not be closed, and it came back at every launch.\n\nNest 0.3.3 offers this version by itself. The files appear about 20 minutes after publication, once every system is built."
+  },
+  {
+    "product": "nest",
+    "tag": "v0.3.3",
+    "name": "Pokko Nest 0.3.3",
+    "date": "2026-12-16T22:01:58Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.3.3",
+    "early": false,
+    "body": "## Updates by themselves\n\n- Nest looks for a new version a little after it starts, then every 6 hours, and asks before installing it: **Update** or **Later**. Once installed, it restarts on its own.\n- The icon near the clock gets **Check for updates**, which turns into **Update to x.y.z** when one is waiting.\n- The AppImage replaces itself, so launchers no longer pile up “Pokko Nest (1)”, “Pokko Nest (2)”… The Windows installer and the macOS app update the same way. A `.deb` install is pointed to this page.\n- Every update is signed with the project's key; Nest refuses anything else.\n\n**This one you install by hand, one last time.** From the next version on, Nest offers it by itself.\n\n## Fixed\n\n- Launchers showed a blank icon for the AppImage: it now carries every icon size, from 16 to 512 px.\n\nThe files appear about 20 minutes after publication, once every system is built."
+  },
+  {
+    "product": "nest",
+    "tag": "v0.3.2",
+    "name": "Pokko Nest 0.3.2",
+    "date": "2026-12-16T13:54:00Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.3.2",
+    "early": false,
+    "body": "## Tailscale\n\n- An Open-Pokko on your [Tailscale](https://tailscale.com) works over http, like at home: Tailscale already encrypts everything between your machines. Over the internet, https is still required.\n- Write `work:3000` and Nest uses the full name of the machine (`work.your-tailnet.ts.net`). On Linux, the web view keeps no session for a short name like `work`, which is also a public domain, and signing in spun forever.\n- If `https://` fails at such an address, Nest tries `http://` on its own.\n- The machines online on your Tailscale are suggested under the address field.\n\n## A livelier window\n\n- Already connected, the window shows the Pok waking up while your Open-Pokko loads, instead of the settings.\n- On the welcome screens, the Pok lands, floats and jumps when you tap it. The lines of each step come in one after the other, a wrong address shakes the field, and confetti greets the end.\n- In the settings, the sections slide in, a chosen mode answers with a small pop, and new activity slides in.\n- Everything stays still if your system asks for reduced motion.\n\n## Fixed\n\n- The Linux AppImages of 0.2.0 and earlier were the AppImage build tool, not Pokko Nest (AppImageLauncher said “Not an AppImage”). The AppImages are now the real app (about 80 MB).\n\nThe files appear about 20 minutes after publication, once every system is built."
+  },
+  {
+    "product": "nest",
+    "tag": "v0.3.1",
+    "name": "Pokko Nest 0.3.1",
+    "date": "2026-12-16T12:49:06Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.3.1",
+    "early": false,
+    "body": "**Your PC can do what a burrow does.** With Open-Pokko from the latest `main`, a Pok can now, on your computer:\n\n- fill a whole form in one go, find a page on a site, and attach a file to a page;\n- hand you a file of your PC in the conversation (the last download by default), or put one of the conversation in your `Documents`, never over a file of yours;\n- open an application by its name, or bring it forward (Linux and macOS);\n- on Linux, with **Mouse and keyboard** on and [Tesseract](https://github.com/tesseract-ocr/tesseract) installed, read your screen as text and click on a word, so models that can't read images can use your desktop.\n\nEach action follows the mode you chose, like the others: nothing changes in *Plan*, *Ask* asks every time, *Auto* asks before sending, paying, deleting or attaching a file, and keys and passwords always ask, except in *No limits*.\n\n**Nest stays in the background.** Closing the window keeps it running near the clock, so your Poks keep their access; **Quit** in the icon's menu stops it. **Start with the computer** is in the settings, off by default. When a Pok asks for your permission, or waits for you in its browser, and the window isn't in front, a notification tells you: click it to come back.\n\nPokko Nest is the desktop app that lets your Poks work on your computer, within the limits you set. You need a running [Open-Pokko](https://github.com/open-pokko/open-pokko) to connect to.\n\n| System | File |\n|---|---|\n| Linux | `Pokko-Nest-Linux-x86_64.AppImage` (or `arm64`), or the `.deb` |\n| Windows | `Pokko-Nest-Windows-x86_64.exe` (or `arm64`) |\n| macOS, Intel and Apple Silicon | `Pokko-Nest-macOS-universal.dmg` |\n\n**Good to know**\n\n- The new tools need Open-Pokko from the latest `main`. With an older Open-Pokko, Nest works as before.\n- On GNOME, the icon near the clock needs the *AppIndicator* extension; without it, start Pokko Nest again from your menu to bring its window back.\n- The browser does not work on Windows yet. Screenshots, mouse, keyboard and the screen as text work on Linux only.\n- The apps are not signed, so your system warns you the first time. The [README](https://github.com/open-pokko/nest#quick-start) explains how to open them.\n\nThe files appear here about 20 minutes after publication, once every system is built."
+  },
+  {
+    "product": "nest",
+    "tag": "v0.2.0",
+    "name": "v0.2.0",
+    "date": "2026-12-15T14:06:27Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.2.0",
+    "early": false,
+    "body": "**Teach a task.** Show a Pok how to do something once, in a real Chrome window: Nest watches (a red \"Watching and learning\" pill stays on screen), then saves it as a recipe the Pok can replay. Passwords you type are never recorded.\n\nIn Open-Pokko: Computers → Recipes → **Teach a task** (shown when the computer has the browser capability). It needs Open-Pokko from the latest `main`.\n\nPokko Nest is the desktop app that lets your Poks work on your computer, within the limits you set. You need a running [Open-Pokko](https://github.com/open-pokko/open-pokko) to connect to.\n\n| System | File |\n|---|---|\n| Linux | `Pokko-Nest-Linux-x86_64.AppImage` (or `arm64`), or the `.deb` |\n| Windows | `Pokko-Nest-Windows-x86_64.exe` (or `arm64`) |\n| macOS, Intel and Apple Silicon | `Pokko-Nest-macOS-universal.dmg` |\n\n**Good to know**\n\n- The Poks' browser (and so teaching a task) does not work on Windows yet. Screenshots, mouse and keyboard work on Linux only.\n- The apps are not signed, so your system warns you the first time. The [README](https://github.com/open-pokko/nest#quick-start) explains how to open them.\n- Dependencies updated.\n\nThe files appear here about 20 minutes after publication, once every system is built."
+  },
+  {
+    "product": "nest",
+    "tag": "v0.1.1",
+    "name": "Pokko Nest 0.1.1",
+    "date": "2026-12-14T23:06:32Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.1.1",
+    "early": false,
+    "body": "Pokko Nest now speaks English as well as French. It follows your system's language, and you can switch from the welcome screen or the settings.\n\nPokko Nest is the desktop app that lets your Poks work on your computer, within the limits you set. You need a running [Open-Pokko](https://github.com/open-pokko/open-pokko) to connect to.\n\n| System | File |\n|---|---|\n| Linux | `Pokko-Nest-Linux-x86_64.AppImage` (or `arm64`), or the `.deb` |\n| Windows | `Pokko-Nest-Windows-x86_64.exe` (or `arm64`) |\n| macOS, Intel and Apple Silicon | `Pokko-Nest-macOS-universal.dmg` |\n\n**Good to know**\n\n- Early days: used on Arch Linux. The Windows and macOS apps are built and tested automatically, but nobody has lived with them yet.\n- The apps are not signed, so your system warns you the first time. The [README](https://github.com/open-pokko/nest#quick-start) explains how to open them.\n- The Poks' browser does not work on Windows yet. Screenshots, mouse and keyboard work on Linux only.\n\nThe files appear here about 20 minutes after publication, once every system is built."
+  },
+  {
+    "product": "nest",
+    "tag": "v0.1.0",
+    "name": "Pokko Nest 0.1.0",
+    "date": "2026-12-14T22:39:38Z",
+    "url": "https://github.com/open-pokko/nest/releases/tag/v0.1.0",
+    "early": false,
+    "body": "First release of Pokko Nest, the desktop app that lets your Poks work on your computer, within the limits you set.\n\nYou need a running [Open-Pokko](https://github.com/open-pokko/open-pokko) to connect to.\n\n| System | File |\n|---|---|\n| Linux | `Pokko-Nest-Linux-x86_64.AppImage` (or `arm64`), or the `.deb` |\n| Windows | `Pokko-Nest-Windows-x86_64.exe` (or `arm64`) |\n| macOS, Intel and Apple Silicon | `Pokko-Nest-macOS-universal.dmg` |\n\n**Good to know**\n\n- Early days: used on Arch Linux. The Windows and macOS apps are built and tested automatically, but nobody has lived with them yet.\n- The apps are not signed, so your system warns you the first time. The [README](https://github.com/open-pokko/nest#quick-start) explains how to open them.\n- The Poks' browser does not work on Windows yet. Screenshots, mouse and keyboard work on Linux only.\n- The interface is in French.\n\nThe files appear here about 20 minutes after publication, once every system is built."
+  }
+]

@@ -1,0 +1,65 @@
+---
+// L'accueil des guides, dans les deux langues : la bande derrière la barre de recherche, par où commencer, puis tout le reste par thème.
+import type { Name } from "../../data/crew";
+import { DISCORD, REPO } from "../../data/links";
+import Docs from "../../layouts/Docs.astro";
+import { guides, home, shelf, type Lang } from "../../lib/guides";
+import { render } from "../../lib/markdown";
+import { WORDS } from "../../lib/words";
+import Pok from "../Pok.astro";
+import Glyph from "./Glyph.astro";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = WORDS[lang], list = guides(lang), groups = shelf(lang), base = import.meta.env.BASE_URL, twin = lang === "en" ? "fr" : "en";
+const steps = t.steps.flatMap((s) => { const guide = list.find((g) => g.slug === s.slug); return guide ? [{ ...s, guide }] : []; });
+// Les commandes viennent du guide lui-même, une par ligne, sans les facultatives.
+const lines = steps[0]?.guide.md.match(/```bash\n([\s\S]*?)```/)?.[1].split(/\n| && /).filter((l) => l && !l.includes("#")) ?? [];
+const commands = lines.length ? (await render(`\n\n\`\`\`bash\n${lines.join("\n")}\n\`\`\``, { link: (href) => ({ href, out: true }), image: (src) => src })).html : "";
+const row: Name[] = ["white", "mochi", "tora", "pip", "nori", "kumo", "heart"];
+---
+<Docs lang={lang} title={`${t.home.title} · ${t.suffix}`} description={t.home.description} both={{ en: home("en"), fr: home("fr") }} bare>
+  <section class="welcome">
+    <h1>{t.home.title}</h1>
+    <p class="lede">{t.home.lede(list.length)}</p>
+    <div class="bar">
+      <div class="row" aria-hidden="true">{row.map((name, i) => <Pok name={name} look id={`row-${i}`} />)}</div>
+      <button type="button" class="glass" data-search><i class="edge" aria-hidden="true"></i><Glyph name="search" size={19} /><span>{t.searchLong}</span><kbd data-keys>Ctrl K</kbd></button>
+    </div>
+    <a class="tongue" href={home(twin)} lang={twin} hreflang={twin}><Glyph name="globe" size={15} />{t.otherLong}</a>
+  </section>
+
+  <section class="first" aria-labelledby="first">
+    <h2 id="first">{t.home.first}</h2>
+    <ol role="list">
+      {steps.map(({ guide, pok, title, text }, i) => (
+        <li class:list={{ big: !i && commands }}>
+          <Pok name={pok as Name} look id={`step-${i}`} />
+          <div class="card"><i class="edge" aria-hidden="true"></i>
+            <h3><a href={guide.href}>{title}</a></h3>
+            <p>{text}</p>
+            {!i && commands && <div class="run" set:html={commands} />}
+            <Glyph name="right" size={18} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="themes" aria-labelledby="themes">
+    <h2 id="themes">{t.home.rest}</h2>
+    {groups.map((g) => (
+      <div class="theme">
+        <header><Pok name={g.pok} look id={`theme-${g.id}`} /><h3 id={`theme-${g.id}-name`}>{g.name}</h3><p>{g.what}</p></header>
+        <ul role="list" aria-labelledby={`theme-${g.id}-name`}>{g.guides.map((x) => <li><a href={x.href}><b>{x.title}</b><span>{x.what}</span><Glyph name="right" size={17} /></a></li>)}</ul>
+      </div>
+    ))}
+  </section>
+
+  <section class="stuck">
+    <Pok name="violet" look id="stuck" />
+    <div class="card"><i class="edge" aria-hidden="true"></i>
+      <div><h2>{t.help.title}</h2><p>{t.help.text}</p></div>
+      <div class="ctas"><a class="pill pill-solid" href={`${REPO}/discussions/categories/q-a`}>{t.help.ask}</a><a class="pill pill-ghost" href={DISCORD}>{t.help.chat}</a><a class="pill pill-ghost" href={`${base}changelog/`}>{t.help.news}</a></div>
+    </div>
+  </section>
+</Docs>

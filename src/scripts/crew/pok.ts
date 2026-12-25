@@ -73,7 +73,7 @@ export class Pok {
     this.jumps = []; this.wait = 0; this.next = null; this.pull = null;
     this.squash.x = this.squash.v = this.lean.x = this.lean.v = 0;
     this.off.set(0, 0, 0); this.offSpeed.set(0, 0, 0);
-    this.open = p.mood === "asleep" ? 0 : 1;
+    this.open = p.mood === "asleep" ? 0 : 1; this.sleep = p.mood === "asleep" ? 1 : 0;
   }
 
   // Y aller en sautant. Un Pok absent (taille 0) surgit ou disparaît sur place.
@@ -106,6 +106,11 @@ export class Pok {
     };
     this.wait = delay;
     if (delay) this.next = start; else start();
+  }
+  // Tiré du sommeil : il ouvre de grands yeux et fait un petit bond.
+  rouse(delay = 0) {
+    const up = () => { this.home.mood = "awake"; this.wonder = 1.4; this.hop(0.3); };
+    if (delay) { this.wait = delay; this.next = up; } else up();
   }
   cheer(height = 0.5, delay = 0) { this.joy = 1.1 + delay; this.hop(height, delay); }
   nudge(force: number) { this.squash.v += force; }

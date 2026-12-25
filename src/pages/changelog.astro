@@ -1,0 +1,74 @@
+---
+// Les nouveautés d'Open-Pokko et de Nest, telles que publiées sur GitHub (src/lib/releases.ts). Le tri marche sans script : ce sont des boutons radio et du CSS.
+import Footer from "../components/Footer.astro";
+import Nav from "../components/Nav.astro";
+import Pok from "../components/Pok.astro";
+import Glyph from "../components/docs/Glyph.astro";
+import { GITHUB, NEST } from "../data/links";
+import Base from "../layouts/Base.astro";
+import type { Product } from "../lib/github";
+import { news } from "../lib/releases";
+import "../styles/docs.css"; // après celui de Base, pour passer devant
+const WHO: Record<Product, { name: string; pok: "pip" | "white"; what: string }> = {
+  "open-pokko": { name: "Open-Pokko", pok: "pip", what: "The app, on your server" },
+  nest: { name: "Pokko Nest", pok: "white", what: "The desktop app" },
+};
+const all = await news(), base = import.meta.env.BASE_URL;
+const last = (Object.keys(WHO) as Product[]).flatMap((p) => all.find((r) => r.product === p && !r.early) ?? []);
+const day = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
+const action = { "open-pokko": { href: `${base}docs/installation/#updating`, text: "How to update" }, nest: { href: NEST, text: "Download" } };
+---
+<Base title="Changelog · What’s new in Open-Pokko" description="Every version of Open-Pokko and Pokko Nest, with what changed: new features, fixes, and how to update.">
+<a class="skip" href="#main">Skip to content</a>
+<div class="lamp" aria-hidden="true"></div>
+<Nav />
+<main id="main" class="open news">
+  <header class="welcome">
+    <h1>What’s new</h1>
+    <p class="lede">Every version of Open-Pokko and Nest, with what changed. The latest one came out on <time datetime={all[0].date.toISOString()} data-ago>{day.format(all[0].date)}</time>.</p>
+  </header>
+
+  <ul class="latest" role="list">
+    {last.map((r) => (
+      <li><Pok name={WHO[r.product].pok} look id={`last-${r.product}`} />
+        <div class="card"><i class="edge" aria-hidden="true"></i>
+          <p>{WHO[r.product].name}<small>{WHO[r.product].what}</small></p>
+          <a class="number" href={`#${r.id}`} aria-label={`${WHO[r.product].name} ${r.version}: what changed`}>{r.version}</a>
+          <a class="pill pill-ghost sm" href={action[r.product].href}>{action[r.product].text}</a>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <div class="sort">
+    <fieldset class="glass"><legend>Show</legend><i class="edge" aria-hidden="true"></i>
+      <label><input type="radio" name="only" value="all" checked>Everything</label>
+      {last.map((r) => <label><input type="radio" name="only" value={r.product}><Pok name={WHO[r.product].pok} />{r.product === "nest" ? "Nest" : WHO[r.product].name}</label>)}
+    </fieldset>
+  </div>
+  {/* Le tri demandé dans l'adresse (?only=nest), avant la première image. */}
+  <script is:inline>{ const only = new URLSearchParams(location.search).get("only"), box = only && document.querySelector(`[name=only][value="${CSS.escape(only)}"]`); if (box) box.checked = true; }</script>
+
+  <div class="line">
+    {all.map((r) => (
+      <article class="release" id={r.id} data-of={r.product} aria-labelledby={`${r.id}-title`}>
+        <div class="when">
+          <a class="number" href={`#${r.id}`} aria-label={`Link to ${WHO[r.product].name} ${r.version}`}>{r.version}</a>
+          <p>{WHO[r.product].name}{last.includes(r) && <em>Latest</em>}{r.early && <em>Preview</em>}</p>
+          <time datetime={r.date.toISOString()}>{day.format(r.date)}</time>
+        </div>
+        <div class="rail-pok" aria-hidden="true"><Pok name={WHO[r.product].pok} look id={`r-${r.id.replace(/\W/g, "-")}`} /></div>
+        <div class="notes">
+          <h2 id={`${r.id}-title`}>{r.title || `${WHO[r.product].name} ${r.version}`}</h2>
+          <div class="prose" set:html={r.html} />
+          {r.how && <details><summary>Install or update</summary><div class="prose" set:html={r.how} /></details>}
+          <a class="source" href={r.url}>{WHO[r.product].name} {r.version} on GitHub<Glyph name="right" size={14} /></a>
+        </div>
+      </article>
+    ))}
+  </div>
+  <p class="follow"><Glyph name="feed" size={15} />Follow with a feed reader: <a href={`${GITHUB}/open-pokko/releases.atom`}>Open-Pokko</a>, <a href={`${GITHUB}/nest/releases.atom`}>Nest</a></p>
+</main>
+<Footer />
+<script>import "../scripts/docs";</script>
+</Base>

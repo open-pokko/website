@@ -1,9 +1,12 @@
 // Les décors de la page ([data-stage]) et ce qui s'y passe. Chargé après tout le reste.
 import type { Look } from "../../data/crew";
+import { SAYS } from "../../data/says";
+import { follow } from "../light";
 import { scenes, type SceneName } from "./scenes";
 import { Stage, type Host } from "./stage";
 
 export async function start(base: string) {
+  const page = document.documentElement.classList;
   const narrow = matchMedia("(max-width: 980px)"), small = matchMedia("(max-width: 640px)").matches;
   const fit = (name: string) => (narrow.matches && `${name}_small` in scenes ? `${name}_small` : name) as SceneName;
   const stage = await Stage.build(base, small);
@@ -22,27 +25,57 @@ export async function start(base: string) {
     host.scene = fit(act.dataset.act!);
     host.panel = act.querySelector<HTMLElement>(".panel");
     if (stage.host === host) stage.scene(host.scene);
+    rail.dataset.now = act.dataset.act;
   };
+  // Les noms de l'équipe suivent la bande : ils passent dans le décor qui reste à l'écran.
+  const rail = document.querySelector<HTMLElement>(".rail")!;
+  rail.querySelector(".frame.wide")!.append(document.querySelector("#names")!);
   let ready = false, frame = 0, last = 0, scroll = 0;
   const loop = (now: number) => {
     frame = requestAnimationFrame(loop);
-    const dt = (now - last) / 1000; last = now;
+    const dt = Math.max(0, now - last) / 1000; last = now;
     if (stage.host === hosts[0]) { scroll += (Math.min(1, scrollY / Math.max(1, hosts[0].el.offsetHeight)) - scroll) * Math.min(1, dt * 9); stage.progress = scroll; } else stage.progress = 0;
     stage.tick(dt);
+    const { x, y, on } = stage.lantern;
+    follow(on ? { x, y } : null);
+    if (talker) { const at = stage.crown(talker); if (at) bubble.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`; }
   };
   const wake = () => {
     const host = shown();
     if (ready && host && !document.hidden) {
-      if (stage.host !== host) { stage.attach(host); host.el.classList.add("live"); }
+      if (stage.host !== host) { if (page.contains("dark")) lights(true); stage.attach(host); host.el.classList.add("live"); }
       if (!frame) { last = performance.now(); frame = requestAnimationFrame(loop); }
-    } else if (frame) { cancelAnimationFrame(frame); frame = 0; }
+    } else if (frame) { cancelAnimationFrame(frame); frame = 0; follow(null); }
+  };
+
+  // On en touche un : il a quelque chose à dire. Une seule bulle pour toute la page, accrochée à sa tête.
+  const bubble = Object.assign(document.createElement("div"), { className: "says" }), words = bubble.appendChild(document.createElement("span"));
+  let talker = "", hush = 0; const told: Record<string, number> = {};
+  stage.onpoke = (name, asleep) => {
+    page.add("poked");
+    const lines = asleep ? SAYS.asleep : SAYS[name] ?? SAYS.mine, n = (told[name] = (told[name] ?? -1) + 1);
+    words.textContent = lines[n % lines.length]; talker = name;
+    stage.host!.box.append(bubble);
+    bubble.classList.remove("on"); void bubble.offsetWidth; bubble.classList.add("on");
+    clearTimeout(hush); hush = window.setTimeout(() => { bubble.classList.remove("on"); setTimeout(() => { if (!bubble.classList.contains("on")) talker = ""; }, 300); }, 2600);
   };
 
   // Les grosses étapes (compiler les matières) se font sans bloquer, derrière la photo.
+  stage.dozing = true;
   await stage.prepare(hosts[0].box, hosts[0].scene);
   await stage.warm();
   ready = true;
-  document.documentElement.classList.add("three");
+  page.add("three");
+  // Le temps que le plateau prenne la place de sa photo, puis on allume.
+  const hint = document.querySelector<HTMLElement>(".hint")!, knob = hint.querySelector("button")!;
+  const lights = (on: boolean) => {
+    if (on) stage.wake(); else stage.doze();
+    page.toggle("awake", on); page.toggle("dark", !on);
+    hint.querySelector("span")!.textContent = on ? "Go on, poke one. Or" : "Shhh.";
+    knob.textContent = on ? "turn off the lights" : "Turn the lights back on";
+  };
+  setTimeout(() => lights(true), 650);
+  knob.addEventListener("click", () => lights(page.contains("dark")));
 
   const near = new IntersectionObserver((entries) => {
     for (const e of entries) hosts.find((h) => h.box === e.target)!.seen = e.isIntersecting ? Math.max(0.001, e.intersectionRatio) : 0;
@@ -62,22 +95,22 @@ export async function start(base: string) {
     const b = (box = stage.host.box.getBoundingClientRect());
     stage.pointer = { x: e.clientX - b.left, y: e.clientY - b.top, at: performance.now(), inside: e.clientY > b.top && e.clientY < b.bottom };
   };
-  const free = (e: Event) => !(e.target as Element).closest("a, button, input, textarea, select, iframe, .panel, .nav, .window, [role=tab]");
+  const free = (e: Event) => !(e.target as Element).closest("a, button, input, textarea, select, iframe, .panel, .nav, .window, .lede, [role=tab]");
   let held = false, shownHand = false;
   addEventListener("pointermove", (e) => {
     track(e);
     if (held) stage.drag(stage.pointer.x, stage.pointer.y);
     else if (e.pointerType === "mouse" && stage.host && frame) {
       const on = stage.pointer.inside && free(e) && Boolean(stage.over(stage.pointer.x, stage.pointer.y));
-      if (on !== shownHand) { shownHand = on; document.documentElement.classList.toggle("can-poke", on); }
+      if (on !== shownHand) { shownHand = on; page.toggle("can-poke", on); }
     }
   }, { passive: true });
   addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "mouse" || e.button || !frame || !free(e)) return;
     track(e);
-    if (stage.press(stage.pointer.x, stage.pointer.y, true)) { held = true; e.preventDefault(); document.documentElement.classList.add("poking"); }
+    if (stage.press(stage.pointer.x, stage.pointer.y, true)) { held = true; e.preventDefault(); page.add("poking"); }
   });
-  const drop = () => { if (held) { held = false; stage.release(); document.documentElement.classList.remove("poking"); } };
+  const drop = () => { if (held) { held = false; stage.release(); page.remove("poking"); } };
   addEventListener("pointerup", drop); addEventListener("blur", drop);
   document.addEventListener("pointerleave", () => { stage.pointer.inside = false; });
   // Au doigt, un simple toucher : glisser reste le défilement de la page.

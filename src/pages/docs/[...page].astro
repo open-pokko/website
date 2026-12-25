@@ -1,0 +1,36 @@
+---
+// Un guide, dans une langue : /docs/<guide>/ en anglais, /docs/fr/<guide>/ en français.
+import type { GetStaticPaths } from "astro";
+import Pok from "../../components/Pok.astro";
+import Glyph from "../../components/docs/Glyph.astro";
+import { REPO } from "../../data/links";
+import Docs from "../../layouts/Docs.astro";
+import { edit, guides, home, open, type Guide } from "../../lib/guides";
+import { WORDS } from "../../lib/words";
+export const getStaticPaths = (() => (["en", "fr"] as const).flatMap((lang) => guides(lang).map((g) => ({ params: { page: `${lang === "fr" ? "fr/" : ""}${g.slug}` }, props: { guide: g } })))) satisfies GetStaticPaths;
+interface Props { guide: Guide }
+const { guide: g } = Astro.props, { lang } = g, t = WORDS[lang];
+const page = await open(g), list = guides(lang), at = list.findIndex((x) => x.slug === g.slug);
+const prev = list[at - 1], next = list[at + 1], twin = guides(lang === "en" ? "fr" : "en").find((x) => x.slug === g.slug);
+const both = twin && (lang === "en" ? { en: g.href, fr: twin.href } : { en: twin.href, fr: g.href });
+---
+<Docs lang={lang} title={`${g.title} · ${t.suffix}`} description={g.what} slug={g.slug} toc={page.toc} both={both}>
+  <article>
+    <header class="masthead">
+      <p class="crumb"><a href={home(lang)}>{t.all}</a><span aria-hidden="true">/</span>{g.group.name}</p>
+      {twin && <a class="tongue" href={twin.href} lang={twin.lang} hreflang={twin.lang} title={t.otherLong}>{t.other}</a>}
+      <h1>{g.title}</h1>
+      <p class="lede" set:html={page.lede || g.what} />
+      <span class="peek" aria-hidden="true"><Pok name={g.group.pok} look id="peek" /></span>
+    </header>
+    <div class="prose" set:html={page.html} />
+  </article>
+  <p class="after">
+    <a href={edit(g)}><Glyph name="pencil" size={15} />{t.edit}</a>
+    <a href={`${REPO}/issues/new?template=bug.yml&title=${encodeURIComponent(`Docs: ${g.title}`)}`}><Glyph name="flag" size={15} />{t.report}</a>
+  </p>
+  <nav class="pager" aria-label={t.pager}>
+    {prev && <a rel="prev" href={prev.href}><i class="edge" aria-hidden="true"></i><small><Glyph name="left" size={14} />{t.prev}</small><b>{prev.title}</b></a>}
+    {next && <a rel="next" href={next.href}><i class="edge" aria-hidden="true"></i><small>{t.next}<Glyph name="right" size={14} /></small><b>{next.title}</b><Pok name={next.group.pok} /></a>}
+  </nav>
+</Docs>

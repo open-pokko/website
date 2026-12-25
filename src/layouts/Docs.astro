@@ -1,0 +1,47 @@
+---
+// Le cadre des guides : la liste à gauche, la page au milieu, son sommaire à droite. Sous 1000 px, liste et sommaire passent dans des feuilles, ouvertes par la barre du bas.
+import Footer from "../components/Footer.astro";
+import Nav from "../components/Nav.astro";
+import Glyph from "../components/docs/Glyph.astro";
+import Search from "../components/docs/Search.astro";
+import Shelf from "../components/docs/Shelf.astro";
+import type { Lang } from "../lib/guides";
+import type { Heading } from "../lib/markdown";
+import { WORDS } from "../lib/words";
+import Base from "./Base.astro";
+import "../styles/docs.css"; // après celui de Base, pour passer devant
+interface Props { lang: Lang; title: string; description: string; slug?: string; toc?: Heading[]; both?: Record<Lang, string>; bare?: boolean }
+const { lang, title, description, slug, toc = [], both, bare = false } = Astro.props;
+const t = WORDS[lang], full = (path: string) => new URL(path, Astro.site).href;
+// Chromium va chercher la page suivante dès qu'on vise son lien.
+const ahead = JSON.stringify({ prefetch: [{ where: { href_matches: `${import.meta.env.BASE_URL}docs/*` }, eagerness: "moderate" }] });
+---
+<Base title={title} description={description} lang={lang}>
+<Fragment slot="head">
+  {both && <><link rel="alternate" hreflang="en" href={full(both.en)}><link rel="alternate" hreflang="fr" href={full(both.fr)}><link rel="alternate" hreflang="x-default" href={full(both.en)}></>}
+  <script is:inline type="speculationrules" set:html={ahead}></script>
+</Fragment>
+<a class="skip" href="#main">{t.skip}</a>
+<div class="lamp" aria-hidden="true"></div>
+<Nav />
+{bare ? <main id="main" class="open" lang={lang}><slot /></main> : <Fragment>
+<div class:list={["docs", { solo: !toc.length }]} lang={lang}>
+  <Shelf lang={lang} slug={slug} other={both?.[lang === "en" ? "fr" : "en"]} />
+  <main id="main"><slot /></main>
+  {toc.length > 0 && (
+    <nav class="toc sheet" id="toc" popover aria-labelledby="toc-title">
+      <p id="toc-title">{t.toc}</p>
+      <ul>{toc.map((h) => <li class:list={{ deep: h.depth > 2 }}><a href={`#${h.id}`}>{h.text}</a></li>)}</ul>
+      <a class="rise" href="#main"><Glyph name="up" size={14} />{t.top}</a>
+    </nav>
+  )}
+</div>
+<div class="dock glass" data-glass="40" data-frost="9" lang={lang}><i class="edge" aria-hidden="true"></i>
+  <button type="button" class="dock-guides" popovertarget="guides"><Glyph name="guides" size={18} />{t.guides}</button>
+  {toc.length > 0 && <button type="button" popovertarget="toc"><Glyph name="toc" size={18} />{t.toc}</button>}
+  <button type="button" class="dock-find" data-search aria-label={t.searchLong}><Glyph name="search" size={18} /></button>
+</div></Fragment>}
+<Search lang={lang} />
+<Footer />
+<script>import "../scripts/docs";</script>
+</Base>

@@ -6,7 +6,7 @@ import http from "node:http";
 import path from "node:path";
 import { ADDRESS } from "../site.config.mjs";
 
-const PORT = Number(process.env.PORT ?? 4321), DIST = path.resolve(import.meta.dirname, "../dist");
+const PORT = Number(process.env.PORT ?? 4321), DIST = path.resolve(import.meta.dirname, "..", process.env.DIST ?? "dist");
 const { pathname: BASE } = new URL(ADDRESS), SHELF = new URL("../mini-apps/", ADDRESS);
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2", ".json": "application/json", ".xml": "application/xml", ".txt": "text/plain", ".pdf": "application/pdf" };
 

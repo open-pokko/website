@@ -1,0 +1,28 @@
+---
+// La recherche. Le cadre et ses premières propositions sont dans la page ; le reste arrive à l'ouverture (scripts/docs/search.ts).
+import { guides, home, type Lang } from "../../lib/guides";
+import { WORDS } from "../../lib/words";
+import Pok from "../Pok.astro";
+import Glyph from "./Glyph.astro";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = WORDS[lang].find, list = guides(lang);
+const start = ["installation", "agents", "phone", "connectors", "computer"].flatMap((slug) => list.find((g) => g.slug === slug) ?? []);
+---
+<dialog class="search" id="search" aria-label={t.label} data-index={`${home(lang)}search.json`} data-words={JSON.stringify({ wait: t.wait, broken: t.broken, one: t.count(1), many: t.count(2) })}>
+  <div class="search-box glass"><i class="edge" aria-hidden="true"></i>
+    <form method="dialog" role="search">
+      <Glyph name="search" size={19} />
+      <input type="text" name="q" placeholder={t.placeholder} aria-label={t.label} role="combobox" aria-expanded="true" aria-controls="search-list" aria-autocomplete="list" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" autofocus>
+      <button type="submit" value="close" aria-label={WORDS[lang].close}><kbd>esc</kbd><Glyph name="close" size={20} /></button>
+    </form>
+    <div class="search-list" id="search-list" role="listbox" aria-label={t.results}>
+      <div role="group" aria-labelledby="search-start"><p class="search-page" id="search-start">{t.start}</p>
+        {start.map((g, i) => <a role="option" id={`start-${i}`} aria-selected="false" tabindex="-1" href={g.href}><Pok name={g.group.pok} /><span><b>{g.title}</b><small>{g.what}</small></span></a>)}
+      </div>
+    </div>
+    <div class="search-none" hidden><Pok name="nori" /><p><b>{t.none} <q></q></b><br>{t.hint}</p></div>
+    <p class="search-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> {t.move}</span><span><kbd>↵</kbd> {t.open}</span><output></output></p>
+    <p class="search-say" role="status"></p>
+  </div>
+</dialog>

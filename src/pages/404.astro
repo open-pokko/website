@@ -1,13 +1,25 @@
 ---
+import Footer from "../components/Footer.astro";
+import Nav from "../components/Nav.astro";
 import Pok from "../components/Pok.astro";
 import Base from "../layouts/Base.astro";
 const base = import.meta.env.BASE_URL;
 ---
 <Base title="Nothing here · Open-Pokko" description="This page doesn't exist." index={false}>
-<main class="lost">
-  <Pok name="nori" />
-  <h1>Nothing here.</h1>
-  <p class="lede">Even Nori couldn't find this page.</p>
-  <div class="ctas"><a class="pill pill-solid lg" href={base}>Back home</a></div>
+<a class="skip" href="#main">Skip to content</a>
+<Nav />
+<main class="lost" id="main">
+  <div class="lamp" aria-hidden="true"></div>
+  <h1 class="lit">Nothing here.</h1>
+  <Pok name="nori" look />
+  <p class="lede">Nori looked everywhere. This page doesn't exist, or it moved out.</p>
+  <div class="ctas"><a class="pill pill-solid lg" href={base}>Back home</a><a class="pill pill-ghost lg" href={`${base}docs/`}>Search the guides</a></div>
 </main>
+<Footer />
+<script>
+  import { glaze } from "../scripts/glass";
+  import { shine } from "../scripts/light";
+  document.documentElement.classList.add("js", "awake");
+  shine(); glaze();
+</script>
 </Base>

@@ -1,6 +1,7 @@
 // La démo du haut de la page : l'app entière, dans son cadre, avec un faux serveur (server.ts).
 import { createRoot } from "react-dom/client";
 import { loadLanguage } from "@/lib/i18n";
+import { trip } from "./data";
 import { idle, install, reset, waiting, warm } from "./server";
 
 // Dans un cadre, prendre le focus ou faire défiler bougerait toute la page du site : on reste chez nous.
@@ -20,6 +21,13 @@ Object.defineProperty(navigator, "setAppBadge", { value: async () => {} });
 Object.defineProperty(navigator, "serviceWorker", { value: { register: () => new Promise(() => {}), ready: new Promise(() => {}), controller: null, addEventListener() {}, removeEventListener() {}, getRegistration: async () => undefined, getRegistrations: async () => [] } });
 
 install();
+// Un fichier à télécharger viendrait d'un vrai serveur ; un lien vers dehors s'ouvre dehors, jamais dans ce cadre.
+addEventListener("click", (e) => {
+  const link = e.composedPath().find((x): x is HTMLAnchorElement => x instanceof HTMLAnchorElement && !!x.getAttribute("href"));
+  if (!link || link.getAttribute("href")!.startsWith("#") || /^(blob|data):/.test(link.href)) return;
+  if (/^\/api\//.test(link.getAttribute("href")!)) { e.preventDefault(); (globalThis as any).pokkoOnly?.(); }
+  else if (!link.target) { link.target = "_blank"; link.rel = "noreferrer"; }
+}, { capture: true });
 try { localStorage.setItem("pokko-inspector", "null"); sessionStorage.removeItem("pokko-drafts"); } catch {}
 await loadLanguage("en");
 const { default: App } = await import("@/components/app/pokko-app");
@@ -48,7 +56,7 @@ async function type(id: number, text: string) {
 }
 
 const SCENES: { view: string; ask: string; screen?: boolean }[] = [
-  { view: "agent/pip", ask: "Find a cheap weekend in Lisbon in March, and ask @Mochi about the weather." },
+  { view: "agent/pip", ask: `Find a cheap weekend in Lisbon in ${trip.month}, and ask @Mochi about the weather.` },
   { view: "group/offsite", ask: "Lisbon or Porto for the offsite? Talk it over, then vote." },
   { view: "agent/pip", ask: "Get my March invoice from my energy account.", screen: true },
 ];

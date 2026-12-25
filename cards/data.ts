@@ -5,6 +5,11 @@ export const dateOf = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-
 export const inDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
 export const at = (n: number, time: string) => `${dateOf(inDays(n))}T${time}:00`;
 export const ago = (minutes: number) => Date.now() - minutes * 60_000;
+// Il y a `days` jours, à une heure où on est debout.
+export const then = (days: number, time: string) => new Date(at(-days, time)).getTime();
+// Le mois d'un voyage qu'on prépare : dans trois mois, avec le temps qu'il y fait d'habitude à Lisbonne.
+const soon = new Date(new Date().getFullYear(), new Date().getMonth() + 3, 14);
+export const trip = { month: soon.toLocaleDateString("en", { month: "long" }), day: 14 + ((6 - soon.getDay() + 7) % 7), warm: [15, 16, 18, 20, 22, 25, 28, 28, 26, 22, 18, 15][soon.getMonth()] };
 
 // Une semaine à Lisbonne : [code, min, max, pluie].
 const WEEK = [[63, 11, 17, 80], [1, 11, 18, 5], [0, 12, 19, 0], [2, 12, 18, 10], [3, 13, 17, 25], [95, 12, 16, 85], [2, 11, 17, 15]];
@@ -69,3 +74,115 @@ export const crew = [
   pok("kumo", "Kumo", "mentor", { shape: "leaf", color: "#10B981", eyes: "capsules", mouth: "smile" }),
   pok("nori", "Nori", "skeptic", { shape: "squircle", color: "#8B5CF6", eyes: "sleepy", mouth: "none" }),
 ];
+
+// ── Les cartes de la page ──
+export const letter = { to: "landlord@example.com", subject: "The boiler is cold again", body: "No hot water since this morning. Could you send someone this week?" };
+
+export const visit = [
+  { shot: "page-signin", url: "https://energy.example/login", title: "Sign in" },
+  { shot: "page-filled", url: "https://energy.example/login", title: "Sign in" },
+  { shot: "page-invoices", url: "https://energy.example/invoices", title: "Your invoices" },
+];
+
+export const night = [
+  { key: 1, label: "Backups checked", amount: "18 s", status: "done", details: ["4 servers, all backed up at 3:00 am"] },
+  { key: 2, label: "Price watch", amount: "42 s", status: "done", details: ["Lisbon dropped to €112. I kept the link for you."] },
+  { key: 3, label: "Morning brief", amount: "31 s", status: "done", details: ["Rain until 5 pm, two meetings, three emails to answer"] },
+];
+
+// Le point du matin, tel que la mission de Pip le pose dans la conversation.
+export const brief = {
+  time: () => { const d = new Date(); d.setHours(7, 30, 0, 0); return d.getTime(); },
+  kpis: [{ label: "Rain until", value: "5 pm" }, { label: "Meetings", value: 2 }, { label: "To answer", value: 3 }],
+  text: "Good morning. Take the umbrella, it clears up around 5 pm.\n\n- **10:00** Budget call, then **14:30** design review. Lunch is free.\n- Marie wants a yes for Thursday's parents' evening, Thomas is waiting for your lake photos, and the landlord asks when to come for the boiler.",
+  choices: ["Draft the three replies", "Say yes to Marie"],
+};
+
+// Le rapport de la semaine : deux Poks côte à côte, un troisième écrit, toi tu dis oui. `said` : ce que l'étape a donné.
+export const report = {
+  name: "Weekly report",
+  trigger: { kind: "schedule", schedule: { time: "9:00", days: [1] } },
+  options: { description: "What happened, what is next, on one page.", enabled: true, notify: "always" },
+  steps: [
+    { id: "past", kind: "pok", after: [], agentId: "mochi", task: "Sum up last week: mail, agenda, tasks", said: "41 emails, 6 meetings, 9 tasks done, 2 late" },
+    { id: "next", kind: "pok", after: [], agentId: "kumo", task: "List what is coming this week", said: "4 meetings, a train on Thursday, rent due" },
+    { id: "write", kind: "pok", after: ["past", "next"], agentId: "pip", task: "Write the report, one page at most", said: "Done: one page, the two late tasks on top" },
+    { id: "ok", kind: "approval", after: ["write"], question: "File this report?" },
+    { id: "file", kind: "library", after: ["ok"], title: "Weekly report" },
+  ] as { id: string; kind: string; after: string[]; agentId?: string; task?: string; question?: string; title?: string; said?: string }[],
+};
+
+// L'Arène : deux modèles inventés, trois questions. Le plus gros ne gagne pas toujours.
+export const models: Record<string, { provider: string; name: string; kind: string; model: string; first: number; speed: number; elo: number }> = {
+  home: { provider: "home", name: "Home server", kind: "openai", model: "Home 12B", first: 400, speed: 14, elo: 1012 },
+  cloud: { provider: "cloud", name: "Cloud", kind: "openai", model: "Cloud large", first: 900, speed: 25, elo: 1031 },
+};
+export const duels = [
+  {
+    ask: "A snail climbs a 10 m wall. 3 m up by day, 2 m down by night. How many days to the top?",
+    a: { by: "cloud", text: "**10 days.** Each day it gains 3 − 2 = 1 m, and the wall is 10 m high." },
+    b: { by: "home", text: "**8 days.** After 7 nights it sits at 7 m. On day 8 it climbs the last 3 m, and it is out before it can slip." },
+  },
+  {
+    ask: "Write a haiku about a Monday morning.",
+    a: { by: "home", text: "Coffee going cold,  \nthe week opens one grey eye  \nand asks for minutes." },
+    b: { by: "cloud", text: "Alarm, then silence.  \nFive more minutes, says the rain.  \nThe rain is my friend." },
+  },
+  {
+    ask: "Explain recursion to an eight-year-old, in two sentences.",
+    a: { by: "cloud", text: "You want to know your place in a queue, so you ask the person in front, who asks the person in front of them. The first one says “one”, and everybody adds one on the way back." },
+    b: { by: "home", text: "It's a box with a smaller box inside, with a smaller box inside. You open them all, find the sweet in the last one, then close them again one by one." },
+  },
+];
+
+// Tora range les téléchargements. Ce que l'essai a vu, puis ce qui a été fait.
+export const tidy = {
+  before: "I tried this on the side first. Nothing has moved yet.",
+  after: "All sorted. Two half-finished downloads are gone, and there's a list of the rest in contents.txt.",
+  short: "tidy ~/Downloads",
+  did: "Files: 2 deleted, 2 moved, 1 created",
+  approval: {
+    id: "tidy", agentId: "tora", tool: "computer_run", title: "Run this command", action: "Allow",
+    details: [["Computer", "Laptop"], ["Command", "cd ~/Downloads && rm *.part && mkdir Bills && mv *.pdf Bills && ls -R > contents.txt"]],
+    input: { command: "cd ~/Downloads && rm *.part && mkdir Bills && mv *.pdf Bills && ls -R > contents.txt" },
+    trial: {
+      finished: true, tried: true, undoable: true, outside: [],
+      deleted: { count: 2, names: ["~/Downloads/film.mkv.part", "~/Downloads/setup.part"] },
+      moved: { count: 2, names: ["power-march.pdf", "train-porto.pdf"].map((f) => [`~/Downloads/${f}`, `~/Downloads/Bills/${f}`]) },
+      changed: { count: 0, names: [] },
+      created: { count: 1, names: ["~/Downloads/contents.txt"] },
+    },
+  },
+};
+
+// Le contrat de location, et le passage que Kumo cite.
+const contract = { id: "lease", name: "Rental contract.pdf", kind: "file", paged: true, pages: 6 };
+const NOTICE = "7. Notice. The tenant may end this contract at any time. The notice period is one month, and it starts on the day the landlord receives the letter. Notice is given in writing, by registered letter or by hand against a signature.";
+export const lease = {
+  doc: contract,
+  ask: "How much notice do I give before moving out?",
+  text: "One month, and it only starts when your landlord gets the letter. Send it registered, or have it signed when you hand it over [Rental contract.pdf, p. 4].",
+  sources: [{ ...contract, page: 4 }],
+  passages: { query: "notice period moving out", items: [{ ...contract, page: 4, text: NOTICE, share: 1 }] },
+  pages: [
+    "Rental contract\n\n1. The parties. This contract is made between the landlord and the tenant named on the last page.\n\n2. The home. A two-room flat on the third floor, 46 m², with a cellar and a place in the bike room.",
+    "3. Length. The contract starts on the first of the month and runs for three years. It renews itself.\n\n4. Rent. The rent is paid on the 5th of each month, by transfer.",
+    "5. Charges. Water, heating of the shared parts and the caretaker are paid monthly, and settled once a year.\n\n6. Repairs. The landlord looks after the boiler, the roof and the windows. The tenant looks after the rest.",
+    `${NOTICE}\n\n8. Visits. During the notice period, the tenant lets visitors in for two hours a day at most, on working days.`,
+    "9. Deposit. One month of rent, given back within a month of the keys, less any damage written on the way out.",
+    "10. Signatures. Read and approved, in two copies, one for each party.",
+  ],
+};
+
+// Un dîner ce soir. `n` : où on en est, de la question posée à la dernière réponse.
+const line = (who: "pok" | "friend", text: string, minutes: number) => ({ who, text, at: ago(minutes) });
+export const dinner = {
+  ask: "Ask Léa and Thomas if they want dinner out tonight, around 8.",
+  report: "Both are in. Léa can only make it for **8:30**, and Thomas knows a small place by the river. Shall I tell them 8:30 there?",
+  choices: ["Yes, tell them", "Find somewhere else"],
+  talk(n: number) {
+    const thomas = { id: "t", name: "Thomas", pok: "Pip", problem: null, status: n > 1 ? "done" : n ? "talking" : "waiting", answer: n > 1 ? "Yes, and suggests the small place by the river." : null, lines: [line("pok", "Hi Thomas! Dinner out tonight, around 8?", 14), ...(n ? [line("friend", "always! what about the little place by the river?", 9)] : []), ...(n > 1 ? [line("pok", "Good idea, I'll pass it on. Thanks!", 9)] : [])] };
+    const lea = { id: "l", name: "Léa", pok: "Pip", problem: null, status: n > 3 ? "done" : n > 2 ? "talking" : "waiting", answer: n > 3 ? "Yes, but not before 8:30." : null, lines: [line("pok", "Hi Léa! Dinner out tonight, around 8?", 14), ...(n > 2 ? [line("friend", "yes!! i finish at 8 though", 4)] : []), ...(n > 3 ? [line("pok", "Would 8:30 work for you?", 4), line("friend", "perfect", 3), line("pok", "Great, I'll let them know.", 3)] : [])] };
+    return { id: "dinner", agentId: "pip", message: "Dinner out tonight, around 8?", expects: true, open: n < 4, createdAt: ago(14), expiresAt: ago(-24 * 60), guests: [lea, thomas] };
+  },
+};

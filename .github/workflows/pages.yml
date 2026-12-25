@@ -1,5 +1,7 @@
 # Builds the site and publishes it to GitHub Pages.
 # Needs Settings > Pages > Source set to "GitHub Actions" (it was "Deploy from a branch" before).
+# The guides come from the docs folder of open-pokko, and the changelog from the releases on GitHub.
+# To bring in what is new there without a change here: "Run workflow", on the Actions page.
 name: Pages
 
 on:
@@ -20,6 +22,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # The guides. In a hidden folder of the workspace, because checkout can't write next to it. Without them, the build stops and says so.
+      - uses: actions/checkout@v7
+        with:
+          repository: open-pokko/open-pokko
+          ref: main
+          path: .open-pokko
+          sparse-checkout: docs
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -27,6 +37,9 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+        env:
+          POKKO_DOCS: .open-pokko/docs
+          GITHUB_TOKEN: ${{ github.token }} # only to read the public releases without hitting the limit of anonymous requests
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:

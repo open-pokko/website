@@ -1,0 +1,23 @@
+---
+// La colonne des guides. Au téléphone, la même liste devient une feuille qui monte du bas (popover).
+import { home, shelf, type Lang } from "../../lib/guides";
+import { WORDS } from "../../lib/words";
+import Pok from "../Pok.astro";
+import Glyph from "./Glyph.astro";
+interface Props { lang: Lang; slug?: string; other?: string }
+const { lang, slug, other } = Astro.props;
+const t = WORDS[lang];
+---
+<nav class="side sheet" id="guides" popover aria-label={t.guides}>
+  <button type="button" class="find" data-search><Glyph name="search" /><span>{t.search}</span><kbd data-keys>Ctrl K</kbd></button>
+  <a class="all" href={home(lang)} aria-current={slug ? undefined : "page"}>{t.all}</a>
+  {shelf(lang).map(({ id, name, pok, guides }) => (
+    <div class="bay">
+      <p id={`bay-${id}`}>{name}</p>
+      <ul aria-labelledby={`bay-${id}`}>
+        {guides.map((g) => <li><a href={g.href} aria-current={g.slug === slug ? "page" : undefined}>{g.title}{g.slug === slug && <Pok name={pok} />}</a></li>)}
+      </ul>
+    </div>
+  ))}
+  {other && <a class="tongue" href={other} lang={lang === "en" ? "fr" : "en"} hreflang={lang === "en" ? "fr" : "en"}><Glyph name="globe" />{t.otherLong}</a>}
+</nav>

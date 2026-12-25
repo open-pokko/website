@@ -1,22 +1,22 @@
 // Le plateau : une seule scène WebGL pour toute la page. Le canvas passe d'un décor à l'autre, et dort quand aucun n'est à l'écran.
 import {
-  BackSide, BoxGeometry, CanvasTexture, Color, CustomBlending, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  MathUtils, NeutralToneMapping, OneFactor, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Raycaster, Scene as World, SphereGeometry, SpotLight,
-  Sprite, SpriteMaterial, SRGBColorSpace, SrcAlphaFactor, TextureLoader, Vector2, Vector3, Vector4, WebGLRenderer, ZeroFactor, type Texture,
+  CanvasTexture, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, MathUtils, NeutralToneMapping, PCFShadowMap,
+  PerspectiveCamera, PlaneGeometry, PointLight, Raycaster, Scene as World, SphereGeometry, SpotLight, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader,
+  Vector2, Vector3, Vector4, WebGLRenderer, type Texture,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { CREW, type Look, type Name } from "../../data/crew";
+import { moment, now as clock } from "../hours";
+import { additive, ground, SEATS, type Floor } from "./floor";
 import { Pok } from "./pok";
+import { studio } from "./room";
 import { scenes, type Scene, type SceneName } from "./scenes";
 
 const { clamp, lerp } = MathUtils;
 const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 const FAR = 15; // recul de la caméra
 const LIFT = 0.17; // elle regarde un peu d'en haut
-const SEATS = 12; // Poks dont la couleur se reflète au sol
-
-// La lumière s'ajoute à la page : le canvas n'a pas de fond, et rien n'a de bord.
-const additive = { transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor } as const;
+const LAMP = new Color("#fff8ef"), COOL = new Color("#e8eeff"), WARM = new Color("#fff3e6"), SKY = new Color("#cdd4ea"); // la lumière de tous les jours
 
 function halo() {
   const c = Object.assign(document.createElement("canvas"), { width: 128, height: 128 });
@@ -24,20 +24,6 @@ function halo() {
   for (let i = 0; i <= 12; i++) { const t = i / 12; r.addColorStop(t, `rgba(255,255,255,${(Math.pow(1 - t, 2.6)).toFixed(4)})`); }
   g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   return new CanvasTexture(c);
-}
-
-// Le studio qui se reflète sur les Poks : trois boîtes à lumière dans le noir.
-function studio(renderer: WebGLRenderer) {
-  const room = new World();
-  const add = (w: number, h: number, x: number, y: number, z: number, power: number) => {
-    const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(power, power, power) }));
-    m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m);
-  };
-  room.add(new Mesh(new BoxGeometry(30, 30, 30), new MeshBasicMaterial({ color: "#0c0c0f", side: BackSide })));
-  add(9, 6, -5, 9, 7, 7); add(3, 9, 11, 3, 2, 5); add(3, 9, -11, 2, -3, 4); add(12, 3, 0, 5, -11, 4); add(16, 16, 0, -10, 0, 0.12);
-  const maker = new PMREMGenerator(renderer), { texture } = maker.fromScene(room, 0.03);
-  maker.dispose();
-  return texture;
 }
 
 export const breathe = () => new Promise<void>((r) => setTimeout(r));
@@ -53,6 +39,7 @@ export class Stage {
   pointer = { x: 0, y: 0, at: -1e9, inside: false };
   progress = 0; // de 0 à 1 : l'ouverture s'en va vers le haut
   still = false; // pour les photos : rien ne bouge
+  dozing = false; // l'ouverture commence dans le noir, tout le monde dort (wake)
   private play: Scene = scenes.hero();
   private name: SceneName = "hero";
   private since = 0;
@@ -62,6 +49,9 @@ export class Stage {
   private focus = { w: 0, h: 0, y: 0, fx: 0, fy: 0, fw: 0, fh: 0 };
   private centre = new Vector3(0, 2, 0);
   private day = 1;
+  private power = 1; // celle de l'étincelle : 0, elle est couchée
+  private tone = new Color(LAMP); private air = new Color(SKY); private haze = 0;
+  private dark = 1; // une lumière qui flanche assombrit tout, un instant
   private key = new SpotLight("#fff", 2.6, 0, 0.62, 0.9, 0);
   private ambient = new HemisphereLight("#cdd4ea", "#ffd9c2", 0.5);
   private rims = [new DirectionalLight("#e8eeff", 1.5), new DirectionalLight("#fff3e6", 1.1)];
@@ -73,7 +63,7 @@ export class Stage {
   private core: Mesh; private haloSprite: Sprite; private back: Sprite;
   private motes: Sprite[] = [];
   private monitor = new Group(); private screens: Texture[] = []; private screen!: MeshBasicMaterial; private monitorSize = 0;
-  private floor: Record<string, { value: any }>;
+  private floor: Floor;
   private ray = new Raycaster();
   private view = new Vector3();
   private grabbed: { pok: Pok; from: Vector3 } | null = null;
@@ -124,42 +114,8 @@ export class Stage {
       const m = new Sprite(new SpriteMaterial({ map: soft, color: "#eafff5", opacity: 0, ...additive }));
       m.scale.setScalar(0.42); this.motes.push(m); this.world.add(m);
     }
-    this.floor = this.ground();
+    this.floor = ground(this.world);
     this.computer();
-  }
-
-  // Le sol : on n'en voit que la lumière qu'il reçoit, les ombres, et la couleur des Poks posés dessus.
-  private ground() {
-    const uniforms = { uSeats: { value: Array.from({ length: SEATS }, () => new Vector4()) }, uTints: { value: Array.from({ length: SEATS }, () => new Color()) }, uPool: { value: 1 }, uMid: { value: new Vector2() }, uWide: { value: 5 } };
-    const material = new MeshStandardMaterial({ color: "#201f25", roughness: 0.72, metalness: 0, envMapIntensity: 0, ...additive });
-    material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, uniforms);
-      shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vGround;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvGround = vec2(position.x, -position.y);");
-      shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", `#include <common>\nvarying vec2 vGround; uniform vec4 uSeats[${SEATS}]; uniform vec3 uTints[${SEATS}]; uniform float uPool, uWide; uniform vec2 uMid;`)
-        .replace("#include <opaque_fragment>", `
-          vec3 tint = vec3(0.); float shade = 1.;
-          for (int i = 0; i < ${SEATS}; i++) {
-            vec4 s = uSeats[i]; if (s.w <= 0.) continue;
-            vec2 d = (vGround - s.xy) / s.w;
-            float r = dot(d, d), high = exp(-s.z * 1.6);
-            tint += uTints[i] * exp(-r * 1.5) * high;
-            shade *= 1. - .82 * exp(-r * 6.) * high * (1. - .35 * smoothstep(.0, .3, r));
-          }
-          vec2 q = (vGround - uMid) / vec2(uWide, uWide * .62);
-          float pool = exp(-dot(q, q) * 1.7);
-          outgoingLight = (outgoingLight * pool * uPool + tint * .105 * (.35 + pool)) * shade;
-          float edge = 1. - smoothstep(.62, 1., length(vGround / vec2(15., 8.)));
-          outgoingLight *= edge;
-          // Un grain d'une demi-teinte : sans lui, un dégradé si sombre se voit par bandes.
-          diffuseColor.a = 1.;
-          #include <opaque_fragment>`)
-        .replace("#include <dithering_fragment>", "gl_FragColor.rgb = max(vec3(0.), gl_FragColor.rgb + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255. * step(.002, gl_FragColor.r + gl_FragColor.g + gl_FragColor.b));");
-    };
-    const plane = new Mesh(new PlaneGeometry(30, 16), material);
-    plane.rotation.x = -Math.PI / 2; plane.renderOrder = -1;
-    this.world.add(plane);
-    return uniforms;
   }
 
   private computer() {
@@ -210,12 +166,13 @@ export class Stage {
     for (const key of Object.keys(play.cast)) this.pok(key);
     for (const [key, p] of this.poks) {
       const place = play.cast[key as Name];
+      if (this.dozing && place) place.mood = "asleep";
       if (now) p.snap(place ?? { x: 0, size: 0 });
       else if (place) p.go(place);
       else if (p.home.size) p.go({ ...p.home, size: 0, delay: 0 });
     }
     if (name === "computer") this.loadScreens();
-    if (now) { this.day = play.day; this.monitorSize = name === "computer" ? 1 : 0; this.frame(0, true); this.place(0, true); this.sparkAt.copy(this.sparkGoal); }
+    if (now) { this.day = this.dozing ? 0.1 : play.day; this.power = this.dozing ? 0 : 1; this.monitorSize = name === "computer" ? 1 : 0; this.frame(0, true); this.place(0, true); this.sparkAt.copy(this.sparkGoal); }
   }
 
   measure() {
@@ -267,14 +224,18 @@ export class Stage {
     if (held) this.point(this.pointer.x, this.pointer.y, 2.3, goal);
     else switch (this.play.spark) {
       case "behind": goal.set(Math.sin(t * 0.3) * 1.6 + (own ? 0 : (this.pointer.x / this.rect.w - 0.5) * 5), y + h * 0.42 + Math.sin(t * 0.7) * 0.12, -2.4); break;
-      case "low": goal.set(this.name === "night" ? 0.95 + Math.sin(t * 0.5) * 0.25 : -2.4, this.name === "night" ? 1.75 + Math.sin(t * 0.9) * 0.12 : 2.6, this.name === "night" ? 1.5 : 1.8); break;
+      case "sun": {
+        // Le soleil a sa place dans la fenêtre, pas dans la scène : il traverse l'écran d'un bord à l'autre.
+        const [u, v, z] = moment(clock.hour).sun;
+        this.point((u + Math.sin(t * 0.31) * 0.004) * this.rect.w, (v + Math.sin(t * 0.47) * 0.006) * this.rect.h, z, goal); break;
+      }
       case "above": goal.set(Math.sin(t * 0.6) * 0.9, y + h * 0.46 + Math.sin(t * 1.1) * 0.1, 1.4); break;
       case "pok": goal.set(Math.cos(t * 0.8) * 2, 1.9 + Math.sin(t * 1.3) * 0.7, 1.2 + Math.sin(t * 0.8) * 0.8); break;
       default:
         goal.set(w * (-0.2 + 0.24 * Math.sin(t * 0.42)), y + h * (0.36 + 0.07 * Math.sin(t * 0.77)), 2.5);
     }
     if (this.progress > 0.001) { goal.y -= this.progress * 7; goal.x *= 1 - this.progress; }
-    goal.x = clamp(goal.x, -w * 1.6, w * 1.6); goal.y = clamp(goal.y, this.progress ? -3 : 0.25, y + h * 0.9);
+    if (this.play.spark !== "sun") { goal.x = clamp(goal.x, -w * 1.6, w * 1.6); goal.y = clamp(goal.y, this.progress ? -3 : 0.25, y + h * 0.9); }
     this.sparkAt.lerp(goal, now ? 1 : ease(4.2, dt));
   }
 
@@ -305,6 +266,7 @@ export class Stage {
         const phase = (s % 9) / 9, first = phase < 0.5 ? 1 : 0, on = i === 0 ? first : 1 - first;
         const x = on ? 0 : i === 0 ? -1.75 : 1.75;
         const fail = phase > 0.42 && phase < 0.5 && i === 0 ? (Math.sin(s * 40) > 0 ? 1 : 0.15) : 1;
+        if (i === 0) this.dark = lerp(this.dark, phase > 0.42 && phase < 0.55 ? 0.25 + 0.5 * (fail === 1 && phase < 0.5 ? 1 : 0) : 1, ease(14, dt));
         m.position.lerp(this.tmp.set(x, on ? 3.75 + Math.sin(s * 2) * 0.06 : 2.2, 0.7), ease(5, dt));
         material.color.set(i === 0 ? "#bcd0ff" : "#ffe2b0");
         material.opacity = lerp(material.opacity, (on ? 1 : 0.35) * fail, ease(12, dt)); m.scale.setScalar(lerp(m.scale.x, on ? 1.1 : 0.5, ease(6, dt)));
@@ -315,9 +277,10 @@ export class Stage {
       }
       m.visible = material.opacity > 0.01;
     });
+    if (!swap) this.dark = lerp(this.dark, 1, ease(8, dt));
     if (swap) { const lead = this.motes[(s % 9) / 9 < 0.5 ? 0 : 1].position; spark.copy(lead); for (const p of this.poks.values()) p.target.set(lead.x, lead.y, 3); }
     this.monitorSize = lerp(this.monitorSize, this.name === "computer" ? 1 : 0, ease(7, dt));
-    this.monitor.visible = this.monitorSize > 0.01;
+    this.monitor.visible = this.monitorSize > 0.05;
     if (this.monitor.visible) {
       this.monitor.scale.setScalar(this.monitorSize);
       const shot = this.screens[Math.floor(s / 3) % 3];
@@ -330,25 +293,37 @@ export class Stage {
   private tmp = new Vector3();
 
   private light(dt: number, now = false) {
-    this.day = lerp(this.day, this.play.day, now ? 1 : ease(2.6, dt));
-    const day = this.day * (1 - this.progress * 0.55), spark = this.sparkAt, mid = this.centre;
+    // Dans la journée, l'heure décide de tout ; ailleurs, c'est la lampe de tous les jours.
+    const sky = this.play.spark === "sun" || this.name === "model" ? moment(clock.hour) : null, k = now ? 1 : ease(sky ? 5 : 2.6, dt);
+    this.day = lerp(this.day, this.dozing ? 0.1 : sky ? sky.day : this.play.day, k);
+    this.power = lerp(this.power, this.dozing ? 0 : sky && this.name !== "model" ? sky.power : 1, now ? 1 : ease(4, dt));
+    if (sky) this.shade.setRGB(sky.light[0] / 255, sky.light[1] / 255, sky.light[2] / 255, SRGBColorSpace);
+    this.tone.lerp(sky ? this.shade : LAMP, k);
+    if (sky) this.shade.setRGB(sky.sky[0] / 255, sky.sky[1] / 255, sky.sky[2] / 255, SRGBColorSpace);
+    this.air.lerp(sky ? this.shade : SKY, k); this.haze = lerp(this.haze, sky ? sky.haze * 1.6 : 0, k);
+
+    const day = this.day * (1 - this.progress * 0.55) * this.dark, spark = this.sparkAt, mid = this.centre, power = this.power;
     // La grande lumière vient du côté de l'étincelle : les ombres tournent avec elle.
     const behind = this.play.spark === "behind";
-    this.key.position.set(clamp(spark.x * 1.1, -6, 6) + (behind ? 1.5 : -1.2), 8.2 + clamp(spark.y - mid.y, -2, 2) * 0.7, behind ? 6 : 7.2);
+    this.key.position.set(clamp(spark.x * 1.1, -6, 6) + (behind ? 1.5 : sky ? 0 : -1.2), 8.2 + clamp(spark.y - mid.y, -2, 2) * 0.7, behind ? 6 : 7.2);
     this.key.target.position.set(spark.x * 0.08, mid.y * 0.55, 0);
     this.key.angle = clamp(Math.atan((this.play.box[0] * 0.62) / 10.5), 0.3, 0.75);
-    this.key.intensity = 2.9 * day; this.key.color.setRGB(1, 0.975, 0.945).lerp(this.moon, 1 - this.day);
+    this.key.intensity = 2.9 * day; this.key.color.copy(this.tone);
     this.ambient.intensity = 0.14 + 0.62 * day; // le sol renvoie un peu de lumière sous les ventres
+    this.ambient.color.copy(SKY).lerp(this.air, Math.min(0.8, this.haze * 1.4));
     this.world.environmentIntensity = 0.1 + 0.42 * day;
     this.rims[0].intensity = (behind ? 2.9 : 2.1) * (0.28 + 0.72 * day); this.rims[1].intensity = (behind ? 2.6 : 1.6) * (0.2 + 0.8 * day);
-    this.glowLight.intensity = behind ? 16 : this.name === "night" ? 5.5 : 4.2;
+    this.rims[0].color.copy(COOL).lerp(this.air, Math.min(0.75, this.haze)); this.rims[1].color.copy(WARM).lerp(this.air, Math.min(0.85, this.haze * 1.3));
+    this.glowLight.intensity = (behind ? 16 : this.name === "night" ? 5.5 : 4.2) * power; this.glowLight.color.copy(this.tone);
     for (const p of this.poks.values()) p.glow(0.3 + 0.7 * day);
     this.spark.position.copy(spark);
-    const hide = this.name === "model" || this.progress > 0.9;
-    this.core.visible = !hide; (this.haloSprite.material as SpriteMaterial).opacity = hide ? 0 : behind ? 0.7 : 0.42;
-    this.haloSprite.scale.setScalar(behind ? 3.4 : 1.35);
+    const hide = this.name === "model" || this.progress > 0.9 || power < 0.02;
+    const core = this.core.material as MeshBasicMaterial, ring = this.haloSprite.material as SpriteMaterial, back = this.back.material as SpriteMaterial;
+    this.core.visible = !hide; core.color.copy(this.tone).lerp(this.white, 0.72); this.core.scale.setScalar((sky ? 1.7 : 1) * Math.min(1, power + 0.2));
+    ring.opacity = hide ? 0 : (behind ? 0.7 : 0.42) * Math.min(1, power); ring.color.copy(this.tone);
+    this.haloSprite.scale.setScalar(behind ? 3.4 : sky ? 2.4 : 1.35);
     this.back.position.set(spark.x * 0.5, mid.y + (spark.y - mid.y) * 0.3, -3); this.back.scale.set(this.play.box[0] * 2, this.play.box[1] * 2.1, 1);
-    (this.back.material as SpriteMaterial).opacity = (behind ? 0.12 : 0.055) * (0.25 + day * 0.75);
+    back.opacity = (behind ? 0.12 : 0.055) * (0.25 + day * 0.75); back.color.copy(this.tone);
     this.floor.uPool.value = 0.22 + day * 0.78; this.floor.uMid.value.set(spark.x * 0.16, 0.5); this.floor.uWide.value = this.play.box[0] * 0.82;
     let i = 0;
     for (const p of this.poks.values()) {
@@ -360,19 +335,44 @@ export class Stage {
     }
     for (; i < SEATS; i++) (this.floor.uSeats.value[i] as Vector4).w = 0;
   }
-  private moon = new Color("#8fa8ff");
+  private white = new Color("#fff");
   private shade = new Color();
 
   tick(dt: number) {
     if (!this.host) return;
     this.adapt(dt);
-    dt = Math.min(dt, 1 / 24);
+    dt = clamp(dt, 0, 1 / 24); // jamais négatif : l'heure d'une image peut précéder celle du départ, et tout partirait à l'envers
     this.time += dt; this.since += dt;
     this.frame(dt); this.place(dt); this.direct(dt); this.light(dt);
     this.view.copy(this.sparkAt).applyMatrix4(this.camera.matrixWorldInverse);
     for (const p of this.poks.values()) { p.alive = this.still ? 0 : Math.min(1, p.alive + dt * 0.8); p.update(dt, this.view); }
     for (const p of this.poks.values()) if (p.root.visible) p.crowd(this.poks.values(), this.camera.matrixWorldInverse);
     this.renderer.render(this.world, this.camera);
+  }
+
+  // La lumière s'allume, et ils se réveillent l'un après l'autre.
+  wake() {
+    if (!this.dozing) return;
+    this.dozing = false; this.since = 0; this.sparkAt.set(0.4, 8.5, 2.6);
+    [...this.poks.values()].filter((p) => p.size > 0.1).sort((m, n) => n.at.y - m.at.y || Math.abs(m.at.x) - Math.abs(n.at.x)).forEach((p, i) => p.rouse(0.3 + i * 0.1));
+  }
+  // On éteint : ils s'endorment l'un après l'autre.
+  doze() {
+    if (this.dozing) return;
+    this.dozing = true; this.since = 0;
+    [...this.poks.values()].filter((p) => p.size > 0.1).forEach((p) => setTimeout(() => { if (this.dozing) p.home.mood = "asleep"; }, 250 + Math.random() * 1100));
+  }
+  // Où tombe l'étincelle dans la fenêtre : la lumière de toute la page (light.ts) part de là.
+  get lantern() {
+    const b = this.canvas.getBoundingClientRect(), v = this.view.copy(this.sparkAt).project(this.camera);
+    return { x: b.left + ((v.x + 1) / 2) * b.width, y: b.top + ((1 - v.y) / 2) * b.height, on: this.power > 0.15 };
+  }
+  // Le dessus d'une tête, en pixels dans le canvas : c'est là qu'on accroche sa bulle.
+  crown(name: string) {
+    const p = this.poks.get(name);
+    if (!p || p.size < 0.2) return null;
+    const v = this.tmp.set(p.at.x, p.at.y + p.centre * 2.02, p.at.z).project(this.camera);
+    return { x: ((v.x + 1) / 2) * this.rect.w, y: ((1 - v.y) / 2) * this.rect.h };
   }
 
   // La machine peine : on dessine moins fin plutôt que moins vite.
@@ -401,10 +401,12 @@ export class Stage {
     return best;
   }
   over(x: number, y: number) { return this.host ? this.hit(x, y) : null; }
+  onpoke: ((name: string, asleep: boolean) => void) | null = null;
   press(x: number, y: number, drag: boolean) {
     const p = this.hit(x, y);
     if (!p) return false;
-    if (p.home.mood === "asleep") { p.home.mood = "awake"; setTimeout(() => { if (this.name === "night") p.home.mood = "asleep"; }, 2600); }
+    this.napping = p.home.mood === "asleep";
+    if (p.home.mood === "asleep") { p.home.mood = "awake"; setTimeout(() => { if (this.name === "night" || this.dozing) p.home.mood = "asleep"; }, 2600); }
     if (drag) this.grabbed = { pok: p, from: this.point(x, y, p.at.z) };
     p.nudge(-3);
     return true;
@@ -420,8 +422,9 @@ export class Stage {
     if (g) { const far = g.pok.pull?.length() ?? 0; g.pok.pull = null; if (far < 0.12) this.poke(g.pok); }
   }
   // Il saute de joie, et secoue ceux qui sont posés sur lui ou à côté.
+  private napping = false;
   poke(p: Pok) {
-    p.cheer(0.5);
+    p.cheer(0.5); this.onpoke?.(p.name, this.napping || p.home.mood === "asleep"); this.napping = false;
     for (const q of this.poks.values()) {
       if (q === p || q.size < 0.1) continue;
       const dx = q.at.x - p.at.x, dy = q.at.y - p.at.y, near = Math.hypot(dx, dy) / (p.size + q.size);
