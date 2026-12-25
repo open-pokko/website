@@ -11,11 +11,11 @@ export const ACTS = [
 
 // Le côté sérieux : de vraies cartes de l'app, là aussi. `h` : la place gardée en attendant la carte. `side` : dans quelle colonne.
 export const TILES = [
-  { card: "workflow", side: 0, h: 611, title: "Turn a routine into a diagram", text: "A trigger, Poks side by side, conditions, waits, and your approval before anything leaves. Follow each run live." },
-  { card: "library", side: 0, h: 340, title: "Answers that quote the page", text: "Hand over a folder of PDFs, courses or contracts. One click opens the source." },
-  { card: "friends", side: 0, h: 480, title: "They can ask your friends", text: "“Dinner tonight?” Your Pok asks them on Discord and brings back the answers. They don't need Open-Pokko." },
-  { card: "arena", side: 1, h: 578, title: "Let two models fight it out", text: "Same question, names hidden. Vote for the better answer, and a leaderboard tells you which model suits your own questions." },
-  { card: "undo", side: 1, h: 680, title: "See it before, undo it after", text: "On Linux, the desktop app tries a command away from your files first and shows what it would change. Undo works for 7 days." },
+  { card: "workflow", side: 0, h: 614, title: "Turn a routine into a diagram", text: "A trigger, Poks side by side, conditions, waits, and your approval before anything leaves. Follow each run live." },
+  { card: "library", side: 0, h: 328, title: "Answers that quote the page", text: "Hand over a folder of PDFs, courses or contracts. One click opens the source." },
+  { card: "friends", side: 0, h: 392, title: "They can ask your friends", text: "“Dinner tonight?” Your Pok asks them on Discord and brings back the answers. They don't need Open-Pokko." },
+  { card: "arena", side: 1, h: 569, title: "Let two models fight it out", text: "Same question, names hidden. Vote for the better answer, and a leaderboard tells you which model suits your own questions." },
+  { card: "undo", side: 1, h: 602, title: "See it before, undo it after", text: "On Linux, the desktop app tries a command away from your files first and shows what it would change. Undo works for 7 days." },
 ] as const;
 
 export const FAMILY = [

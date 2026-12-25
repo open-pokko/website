@@ -7,13 +7,16 @@ import {
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { CREW, type Look, type Name } from "../../data/crew";
 import { moment, now as clock } from "../hours";
-import { additive, ground, SEATS, type Floor } from "./floor";
+import { additive, ground, SEATS, velvet, type Floor } from "./floor";
 import { Pok } from "./pok";
 import { studio } from "./room";
 import { scenes, type Scene, type SceneName } from "./scenes";
+import { fine } from "./skin";
 
 const { clamp, lerp } = MathUtils;
 const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
+// La qualité, par crans : ce qui coûte cher et se voit peu part d'abord. Netteté de l'image, finesse des matières (skin.ts).
+const GRADES: [sharp: number, fine: number][] = [[2, 1], [1.25, 0.6], [1, 0.6], [1, 0.4], [0.75, 0.4], [0.75, 0.2]];
 const FAR = 15; // recul de la caméra
 const LIFT = 0.17; // elle regarde un peu d'en haut
 const LAMP = new Color("#fff8ef"), COOL = new Color("#e8eeff"), WARM = new Color("#fff3e6"), SKY = new Color("#cdd4ea"); // la lumière de tous les jours
@@ -67,7 +70,8 @@ export class Stage {
   private ray = new Raycaster();
   private view = new Vector3();
   private grabbed: { pok: Pok; from: Vector3 } | null = null;
-  private slow = { n: 0, sum: 0, wait: 30 };
+  private grades: [sharp: number, fine: number][];
+  private pace = { grade: 0, best: 0, climbed: false, calm: 0, n: 0, sum: 0, wait: 30 };
 
   // Par étapes, en rendant la main entre chacune : la page répond pendant que le plateau se monte.
   static async build(base: string, small: boolean, photo = false) {
@@ -93,7 +97,9 @@ export class Stage {
 
   private constructor(private base: string, small: boolean, public renderer: WebGLRenderer, room: Texture) {
     this.canvas = renderer.domElement;
-    this.ratio = Math.min(devicePixelRatio, small ? 1.75 : 1.5);
+    const full = Math.min(devicePixelRatio, small ? 1.75 : 1.5);
+    this.grades = GRADES.map(([sharp, how]): [number, number] => [Math.min(full, sharp), how]).filter((g, i, all) => !i || g.join() !== all[i - 1].join());
+    this.ratio = full; fine.value = 1;
     this.world.environment = room;
     this.key.castShadow = true;
     this.key.shadow.mapSize.setScalar(small ? 768 : 1024);
@@ -104,10 +110,10 @@ export class Stage {
 
     const soft = halo();
     this.core = new Mesh(new SphereGeometry(0.042, 20, 16), new MeshBasicMaterial({ color: "#fffaf2", toneMapped: false }));
-    this.haloSprite = new Sprite(new SpriteMaterial({ map: soft, color: "#fff4e4", opacity: 0.5, ...additive }));
+    this.haloSprite = new Sprite(velvet(new SpriteMaterial({ map: soft, color: "#fff4e4", opacity: 0.5, ...additive })));
     this.haloSprite.scale.setScalar(1.5);
     this.spark.add(this.core, this.haloSprite, this.glowLight);
-    this.back = new Sprite(new SpriteMaterial({ map: soft, color: "#ffffff", opacity: 0.05, ...additive, depthTest: false }));
+    this.back = new Sprite(velvet(new SpriteMaterial({ map: soft, color: "#ffffff", opacity: 0.05, ...additive, depthTest: false })));
     this.back.renderOrder = -1;
     this.world.add(this.spark, this.back);
     for (let i = 0; i < 7; i++) {
@@ -376,19 +382,24 @@ export class Stage {
   }
 
   // La machine peine : on dessine moins fin plutôt que moins vite.
+  // La machine peine : on descend d'un cran. Tout est fluide depuis un moment : on en remonte un, sauf s'il a déjà fait ramer.
   private adapt(dt: number) {
-    const s = this.slow;
-    if (this.still || dt > 0.2) return;
-    if (s.wait-- > 0) return;
-    s.sum += dt; s.n++;
-    if (s.n < 45) return;
-    const mean = s.sum / s.n; s.n = s.sum = 0;
-    if (mean > 0.0205 && this.ratio > 0.8) {
-      this.ratio = Math.max(0.75, this.ratio - 0.25); s.wait = 20;
-      dispatchEvent(new Event("pokko:slow"));
-      if (this.ratio <= 1 && this.key.shadow.mapSize.x > 512) { this.key.shadow.mapSize.setScalar(512); this.key.shadow.map?.dispose(); this.key.shadow.map = null; }
-      this.measure();
-    }
+    const p = this.pace;
+    if (this.still || dt > 0.2 || p.wait-- > 0) return;
+    p.sum += dt;
+    if (++p.n < 45) return;
+    const mean = p.sum / p.n; p.n = p.sum = 0;
+    if (mean > 0.0205) {
+      p.calm = 0; if (p.climbed) p.best = p.grade + 1;
+      p.climbed = false; if (p.grade < this.grades.length - 1) this.grade(p.grade + 1);
+      dispatchEvent(new CustomEvent("pokko:slow", { detail: p.grade }));
+    } else if (mean < 0.0178 && p.grade > p.best && ++p.calm > 5) { p.calm = 0; p.climbed = true; this.grade(p.grade - 1); }
+  }
+  private grade(n: number) {
+    const shadow = this.key.shadow;
+    this.pace.grade = n; this.pace.wait = 20; [this.ratio, fine.value] = this.grades[n];
+    if (n > 1 && shadow.mapSize.x > 512) { shadow.mapSize.setScalar(512); shadow.map?.dispose(); shadow.map = null; }
+    this.measure();
   }
   get sharpness() { return this.ratio; }
 

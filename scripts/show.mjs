@@ -12,7 +12,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 
 const send = async (res, file, status = 200) => {
   res.writeHead(status, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" });
-  createReadStream(file).pipe(res);
+  createReadStream(file).on("error", () => res.destroy()).pipe(res); // un fichier effacé par une nouvelle construction n'arrête rien
 };
 http.createServer(async (req, res) => {
   const { pathname } = new URL(req.url, "http://localhost");

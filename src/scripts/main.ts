@@ -35,7 +35,8 @@ for (const id of links.keys()) { const node = document.getElementById(id); if (n
 shine();
 const later = (what: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(what, { timeout: 1500 }) : setTimeout(what, 200));
 later(glaze);
-addEventListener("pokko:slow", settle, { once: true });
+// La machine peine (crew/stage.ts) : le verre se simplifie, puis ne floute plus rien.
+addEventListener("pokko:slow", (e) => { settle(); if ((e as CustomEvent<number>).detail > 2) root.classList.add("slow"); });
 demo(BASE);
 minis(BASE);
 terminal();

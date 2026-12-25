@@ -56,5 +56,5 @@ export function glaze() {
   document.querySelectorAll<HTMLElement>("[data-glass]").forEach((el) => near.observe(el));
 }
 
-// La machine peine (scripts/crew) : le verre redevient dépoli.
+// La machine peine : le verre redevient dépoli.
 export function settle() { calm = true; document.querySelectorAll<HTMLElement>(".liquid").forEach(plain); }

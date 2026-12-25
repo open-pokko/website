@@ -20,7 +20,8 @@ function move() {
   if (light.x < 0) Object.assign(light, to);
   light.x += (to.x - light.x) * k; light.y += (to.y - light.y) * k;
   // Tout lire, puis tout écrire.
-  const edges = [...lit].map(([el, was]) => { const r = el.getBoundingClientRect(); return [el, was, `${(light.x - r.left).toFixed(0)}px`, `${(light.y - r.top).toFixed(0)}px`] as const; });
+  // Une grande lettre se repeint en entier : sa lumière, très large, avance par pas de huit pixels, et ça ne se voit pas.
+  const edges = [...lit].map(([el, was]) => { const r = el.getBoundingClientRect(), step = el.classList.contains("edge") ? 1 : 8, at = (v: number) => `${Math.round(v / step) * step}px`; return [el, was, at(light.x - r.left), at(light.y - r.top)] as const; });
   const faces = [...lookers].map(([el, now]) => [el.getBoundingClientRect(), now] as const);
   if (lamp) lamp.style.transform = `translate3d(${light.x.toFixed(1)}px, ${light.y.toFixed(1)}px, 0)`;
   for (const [el, was, x, y] of edges) if (was !== x + y) { lit.set(el, x + y); el.style.setProperty("--x", x); el.style.setProperty("--y", y); }
