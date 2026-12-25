@@ -69,7 +69,7 @@ export async function start(base: string) {
   // Le temps que le plateau prenne la place de sa photo, puis on allume.
   const hint = document.querySelector<HTMLElement>(".hint")!, knob = hint.querySelector("button")!;
   const lights = (on: boolean) => {
-    if (on) stage.wake(); else stage.doze();
+    if (on) stage.wake(); else { stage.doze(); bubble.classList.remove("on"); }
     page.toggle("awake", on); page.toggle("dark", !on);
     hint.querySelector("span")!.textContent = on ? "Go on, poke one. Or" : "Shhh.";
     knob.textContent = on ? "turn off the lights" : "Turn the lights back on";
