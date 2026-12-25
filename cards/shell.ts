@@ -3,7 +3,7 @@ import styles from "virtual:styles";
 
 // Les @property ne comptent que dans la page elle-même : on les y pose.
 const PROPERTY = /@property\s+--[\w-]+\s*\{[^}]*\}/g;
-const css = styles.replace(PROPERTY, "");
+const css = `${styles.replace(PROPERTY, "")}\n.pokko mark{color:var(--foreground)}`; // un mot surligné se lit, même dans un passage gris
 const make = (text: string) => { const sheet = new CSSStyleSheet(); sheet.replaceSync(text); return sheet; };
 const sheet = make(css);
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, make((styles.match(PROPERTY) ?? []).join("\n"))];
@@ -12,7 +12,8 @@ export function box(host: HTMLElement, sheets = [sheet]) {
   const root = host.attachShadow({ mode: "open" });
   root.adoptedStyleSheets = sheets;
   const inner = Object.assign(document.createElement("div"), { className: "pokko dark" });
-  inner.style.cssText = "--font-geist:Geist;--font-geist-mono:'Geist Mono';background:none;text-align:left;container:card/inline-size";
+  // Le troisième gris, un cran plus clair que dans l'app : ici les cartes sont posées sur des gris.
+  inner.style.cssText = "--ink-3:#92929C;--font-geist:Geist;--font-geist-mono:'Geist Mono';background:none;text-align:left;container:card/inline-size";
   root.append(inner);
   return inner;
 }

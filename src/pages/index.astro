@@ -23,14 +23,14 @@ const STARS = Array.from({ length: 90 }, () => { const y = roll() ** 1.5; return
 // Pour les moteurs de recherche : ce que c'est, où, à quel prix.
 const about = {
   "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Open-Pokko", url: new URL(base, Astro.site).href, image: new URL(`${base}assets/og.png`, Astro.site).href,
-  description: "A self-hosted crew of AI agents that chat, remember, use your tools and ask before acting.", applicationCategory: "UtilitiesApplication", operatingSystem: "Docker, Node.js",
+  description: "A self-hosted crew of AI agents that chat, remember, use your tools and ask before touching your computer.", applicationCategory: "UtilitiesApplication", operatingSystem: "Docker, Node.js",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, license: `${REPO}/blob/main/LICENSE`, sameAs: [GITHUB, X, DISCORD],
 };
 // Le navigateur va chercher les guides dès qu'on vise leur lien.
 const ahead = { prefetch: [{ where: { or: [{ href_matches: `${base}docs/*` }, { href_matches: `${base}changelog/` }] }, eagerness: "moderate" }] };
 const row = (n: number) => LOGOS.filter((_, i) => i % 2 === n);
 ---
-<Base title="Open-Pokko · Your own crew of AI agents" description="Poks are AI agents you host yourself. They chat, remember, use your tools, work on a computer of their own, and ask before acting. Free and source-available." social="AI agents you host yourself. They chat, remember, use your tools and ask before acting. Free and source-available.">
+<Base title="Open-Pokko · Your own crew of AI agents" description="Poks are AI agents you host yourself. They chat, remember, use your tools, work on a computer of their own, and ask before touching yours. Free and source-available." social="AI agents you host yourself. They chat, remember, use your tools and ask before touching your computer. Free and source-available.">
 <Fragment slot="head">
   <script is:inline type="application/ld+json" set:html={JSON.stringify(about)}></script>
   <script is:inline type="speculationrules" set:html={JSON.stringify(ahead)}></script>
@@ -65,7 +65,7 @@ const row = (n: number) => LOGOS.filter((_, i) => i % 2 === n);
     <div class="window">
       <i class="edge" aria-hidden="true"></i>
       <div class="titlebar"><i></i><i></i><i></i><span>open-pokko</span></div>
-      <div class="app">
+      <div class="app" role="tabpanel" aria-label="Open-Pokko demo">
         <picture><source media="(max-width: 700px)" srcset={`${base}assets/crew/app-small.webp`}><img class="photo" src={`${base}assets/crew/app.webp`} alt="Open-Pokko: a conversation with Pip, a Pok, about today's weather." width="1158" height="720" loading="lazy" decoding="async"></picture>
         <noscript><p>The demo needs JavaScript.</p></noscript>
       </div>
@@ -105,7 +105,7 @@ const row = (n: number) => LOGOS.filter((_, i) => i % 2 === n);
     <header class="act opening" data-act="team">
       <div class="pin">
         <h2 class="lit">A day with your crew.</h2>
-        <p class="sub">Each Pok has a name, a face and a job. Talk to one, or to the whole crew at once.</p>
+        <p class="sub">Each Pok has a name, a face and a job. Talk to one, or ask them all and the right one answers.</p>
         <div class="slot wide">
           <Poster scene="team" small="team_small" />
           <ul class="names" id="names">{TEAM.map(({ pok, name, job }) => <li data-who={pok}><b>{name}</b><span>{job}</span></li>)}</ul>
@@ -141,7 +141,7 @@ const row = (n: number) => LOGOS.filter((_, i) => i % 2 === n);
 <section id="more" class="section">
   <header class="head reveal">
     <h2 class="lit">More than a cute face.</h2>
-    <p class="sub">For the days when a chat isn't enough. Everything below runs right here: press the buttons.</p>
+    <p class="sub">For the days when a chat isn't enough. These are the app's own cards, with made-up data: press the buttons.</p>
   </header>
   <div class="tiles">
     {[0, 1].map((side) => <div class="stack">
@@ -154,12 +154,12 @@ const row = (n: number) => LOGOS.filter((_, i) => i % 2 === n);
       ))}
       {side === 1 && <article class="tile reveal">
         <i class="edge" aria-hidden="true"></i>
-        <header><h3>Wherever you are</h3><p>Each Pok can have its own Discord, Telegram, Slack or Teams bot. On your phone, it installs like an app. Out loud works too.</p></header>
+        <header><h3>Wherever you are</h3><p>Each Pok can have its own Discord, Telegram, Slack or Teams bot. On your phone, Open-Pokko installs like an app. You can talk out loud, too.</p></header>
         <ul class="reach">
           {CHATS.map(({ name, path }) => <li title={name}><svg width="22" height="22" viewBox="0 0 24 24" role="img" aria-label={name}><path fill="currentColor" d={path} /></svg></li>)}
           <li title="On your phone"><Icon name="phone" size={23} /></li><li title="Out loud"><Icon name="mic" size={23} /></li>
         </ul>
-        <div class="notice" aria-hidden="true"><Pok name="pip" look /><div><b>Pip</b><span>Your brief is ready: sunny, two meetings, three emails to answer.</span></div><time>8:00</time></div>
+        <div class="notice" aria-hidden="true"><Pok name="pip" look /><div><b>Pip</b><span>Your brief is ready: rain until 5 pm, two meetings, three emails to answer.</span></div><time>8:00</time></div>
         <div class="notice" aria-hidden="true"><Pok name="tora" look /><div><b>Tora</b><span>Reminder: Lunch with Léa in 30 minutes.</span></div><time>12:00</time></div>
       </article>}
     </div>)}
@@ -196,7 +196,7 @@ const row = (n: number) => LOGOS.filter((_, i) => i % 2 === n);
 <section id="connectors" class="section">
   <header class="head">
     <h2 class="lit">Works with the tools you already use.</h2>
-    <p class="sub reveal">About sixty services, most with a simple sign-in. You choose which Pok can use what. Anything else plugs in as an MCP server.</p>
+    <p class="sub reveal">About sixty services, most with a simple sign-in. You choose which Pok can use what. Have an MCP server? It plugs in too.</p>
   </header>
   <div class="belts reveal">
     {[0, 1].map((n) => <ul>{row(n).map(({ file, name, full }) => <li><img src={`${base}assets/logos/${file}`} alt="" width="40" height="40" loading="lazy" decoding="async" class:list={{ full }}>{name}</li>)}</ul>)}
@@ -249,11 +249,11 @@ const row = (n: number) => LOGOS.filter((_, i) => i % 2 === n);
   <div class="nest reveal" id="nest">
     <i class="edge" aria-hidden="true"></i>
     <Pok name="white" look />
-    <div><h3>On your own computer, too</h3><p>Pokko Nest is the desktop app that lets them use your files, your terminal and a browser, in the mode you pick: plan, ask, auto or no limits.</p></div>
+    <div><h3>On your own computer, too</h3><p>Pokko Nest is the desktop app that lets them use your files and your terminal, and a browser on macOS and Linux, in the mode you pick: plan, ask, auto or no limits.</p></div>
     <div class="ctas">
-      <a class="pill pill-solid" data-os="mac" href={`${NEST_FILE}macOS-universal.dmg`}><Icon name="down" size={16} />macOS</a>
-      <a class="pill pill-ghost" data-os="win" href={`${NEST_FILE}Windows-x86_64.exe`}><Icon name="down" size={16} />Windows</a>
-      <a class="pill pill-ghost" data-os="linux" href={`${NEST_FILE}Linux-x86_64.AppImage`}><Icon name="down" size={16} />Linux</a>
+      <a class="pill pill-solid" data-os="mac" aria-label="Download Pokko Nest for macOS" href={`${NEST_FILE}macOS-universal.dmg`}><Icon name="down" size={16} />macOS</a>
+      <a class="pill pill-ghost" data-os="win" aria-label="Download Pokko Nest for Windows" href={`${NEST_FILE}Windows-x86_64.exe`}><Icon name="down" size={16} />Windows</a>
+      <a class="pill pill-ghost" data-os="linux" aria-label="Download Pokko Nest for Linux" href={`${NEST_FILE}Linux-x86_64.AppImage`}><Icon name="down" size={16} />Linux</a>
       <a class="link" href={NEST}>Other versions</a>
     </div>
   </div>

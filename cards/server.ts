@@ -193,7 +193,7 @@ async function invoice(p: Talk) {
     cursor(430, 330, "click"); await p.pause(800); cursor(430, 330, "type"); await p.pause(700);
     cursor(430, 440, "click"); await p.pause(500); screen("desk-filled"); cursor(430, 440, "type"); await p.pause(800);
     cursor(640, 528, "click"); await p.pause(500); screen("desk-invoices");
-    return { chip: "energy.example", lines: ["The password went straight to the page. The model never saw it."], ...page("page-filled", "login", "Sign in") };
+    return { chip: "energy.example", lines: ["You typed the password yourself. The model never saw it."], ...page("page-filled", "login", "Sign in") };
   });
   await p.use("computer_web_find", "Find a page", 700, async () => { await p.pause(500); return { chip: "March invoice", ...page("page-invoices", "invoices", "Your invoices") }; });
   await p.use("computer_web_click", "Click", 500, async () => { cursor(995, 340, "move"); await p.pause(700); cursor(995, 340, "click"); await p.pause(400); screen("desk-saved"); return { chip: "Download" }; });

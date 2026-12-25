@@ -85,12 +85,15 @@ export const edit = (g: Guide) => `${REPO}/edit/dev/docs/${source(g.lang, g.slug
 const anchors = new Map<string, Set<string>>();
 const has = (md: string, id: string) => { if (!anchors.has(md)) anchors.set(md, ids(md)); return anchors.get(md)!.has(id); };
 
+const clear = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
+
 /** Un lien vers un guide mène à sa page ici ; vers un autre fichier du dépôt, à GitHub. Une ancre disparue aussi : là-bas, l'ancienne version la garde. */
 export function route(href: string, from = BLOB) {
   if (href.startsWith("#")) return { href, out: false };
+  if (!URL.canParse(href, from)) return { href, out: true }; // une adresse d'exemple (http://localhost:PORT) n'arrête pas la construction
   const url = new URL(href, from), to = url.href.match(/^https:\/\/github\.com\/open-pokko\/open-pokko\/blob\/[^/]+\/docs\/(fr\/)?([\w-]+)\.md(?:#(.*))?$/);
   if (to) {
-    const guide = guides(to[1] ? "fr" : "en").find((g) => g.slug === to[2]), id = decodeURIComponent(to[3] ?? "");
+    const guide = guides(to[1] ? "fr" : "en").find((g) => g.slug === to[2]), id = clear(to[3] ?? "");
     if (guide && (!id || has(guide.md, id))) return { href: guide.href + (id ? `#${id}` : ""), out: false };
     if (from !== BLOB) console.warn(`[docs] ${from} links to ${href}, which does not exist`);
   }

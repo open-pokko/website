@@ -1,15 +1,15 @@
 // Un workflow qui se déroule tout seul : le vrai schéma de l'app, avec une exécution inventée. Il s'arrête à
-// l'approbation et attend le visiteur ; sans réponse il continue, comme une approbation réglée pour ne pas attendre.
+// l'approbation et attend le visiteur, aussi longtemps qu'il faut, comme dans l'app.
 import { useEffect, useMemo, useState } from "react";
 import { Flow } from "@/components/app/workflows";
 import type { Props } from "./entry";
 import { crew, report } from "./data";
 import { decided, still, tell, useSeen, useStep } from "./seen";
 
-type By = "you" | "auto" | "no";
+type By = "you" | "no";
 const MOMENTS = ["idle", "reading", "listing", "writing", "waiting", "filing", "done", "stopped"] as const;
 type Moment = (typeof MOMENTS)[number];
-const LASTS: Record<Moment, number> = { idle: 1300, reading: 2300, listing: 1300, writing: 3000, waiting: 9000, filing: 1500, done: 5600, stopped: 5600 };
+const LASTS: Record<Moment, number | null> = { idle: 1300, reading: 2300, listing: 1300, writing: 3000, waiting: null, filing: 1500, done: 5600, stopped: 5600 };
 const NEXT: Record<Moment, Moment> = { idle: "reading", reading: "listing", listing: "writing", writing: "waiting", waiting: "filing", filing: "done", done: "idle", stopped: "idle" };
 
 // Où en est chaque étape à ce moment-là, comme le serveur le dirait (lib/server/workflows.ts).
@@ -17,20 +17,20 @@ function stateAt(moment: Moment, by: By) {
   const at = MOMENTS.indexOf(moment), state: Record<string, any> = {};
   const set = (id: string, from: number, until: number) => (state[id] = { status: at < from ? "pending" : at < until ? "running" : "done" });
   set("past", 1, 2); set("next", 1, 3); set("write", 3, 4);
-  state.ok = moment === "waiting" ? { status: "waiting" } : at < 4 ? { status: "pending" } : { status: by === "no" ? "failed" : "done", by, output: { you: "Approved by you.", auto: "Approved automatically: no answer in time.", no: "Declined by you. Nothing was filed." }[by] };
+  state.ok = moment === "waiting" ? { status: "waiting" } : at < 4 ? { status: "pending" } : { status: by === "no" ? "failed" : "done", by, output: { you: "Approved by you.", no: "Declined by you. Nothing was filed." }[by] };
   if (moment === "stopped") state.file = { status: "skipped" }; else set("file", 5, 6);
   return state;
 }
 
 export default function Workflow({ host }: Props) {
   const [moment, setMoment] = useState<Moment>(still ? "waiting" : "idle");
-  const [by, setBy] = useState<By>("auto");
+  const [by, setBy] = useState<By>("you");
   const [open, setOpen] = useState<string | null>(null);
   const seen = useSeen(host);
   const go = (next: Moment, who: By = by) => { setBy(who); setMoment(next); if (next === "idle") setOpen(null); };
 
   // Sans mouvement : arrêté à l'approbation, et la réponse du visiteur mène droit à la fin.
-  useStep(seen && !still, LASTS[moment], () => go(NEXT[moment], moment === "waiting" ? "auto" : by), moment);
+  useStep(seen && !still, LASTS[moment], () => go(NEXT[moment]), moment);
   useEffect(() => tell("workflow", moment, moment === "filing" || moment === "stopped" ? { by } : {}), [moment]);
 
   const run = useMemo(() => (moment === "idle" ? undefined : { state: stateAt(moment, by) }), [moment, by]);

@@ -43,19 +43,40 @@ terminal();
 nest();
 
 // Les cartes du chat : les composants de l'app (demo/cards.js), chargés à l'approche.
-const near = new IntersectionObserver(async (entries) => {
-  for (const { isIntersecting, target } of entries) {
-    if (!isIntersecting) continue;
-    near.unobserve(target);
-    const { mount } = await import(/* @vite-ignore */ `${BASE}demo/cards.js`);
-    mount(target);
-    target.classList.add("on");
-  }
-}, { rootMargin: "300px" });
-document.querySelectorAll("[data-card]").forEach((n) => near.observe(n));
+const cards = new Set(document.querySelectorAll("[data-card]"));
+const bring = async (card: Element) => {
+  if (!cards.delete(card)) return;
+  near.unobserve(card);
+  const { mount } = await import(/* @vite-ignore */ `${BASE}demo/cards.js`);
+  await mount(card);
+  card.classList.add("on");
+};
+const near = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) bring(e.target); }, { rootMargin: "300px" });
+cards.forEach((n) => near.observe(n));
+// Au clavier, on irait d'un lien au suivant sans jamais voir les cartes : à la première tabulation, elles arrivent toutes.
+addEventListener("keydown", function tab(e) { if (e.key === "Tab") { removeEventListener("keydown", tab); cards.forEach(bring); } });
+
+// Un lien vers une section passe devant des cartes qui grandissent en arrivant : une fois arrêté, on vérifie qu'on est au bon endroit.
+let watch = 0;
+function aim(hash: string) {
+  const el = document.getElementById(hash.slice(1));
+  clearInterval(watch);
+  if (!el) return;
+  let last = NaN, calm = 0, left = 50;
+  watch = window.setInterval(() => {
+    if (!--left || calm > 3) return clearInterval(watch);
+    if (scrollY !== last) { last = scrollY; calm = 0; return; } // ça défile encore
+    if (Math.abs(el.getBoundingClientRect().top - 96) > 6) el.scrollIntoView({ behavior: "instant" });
+    calm = scrollY === last ? calm + 1 : 0;
+  }, 140);
+}
+for (const gesture of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(gesture, () => clearInterval(watch), { passive: true });
+addEventListener("click", (e) => { const a = (e.target as Element).closest?.<HTMLAnchorElement>("a[href*='#']"); if (a && a.pathname === location.pathname) aim(a.hash); });
+if (location.hash) aim(location.hash);
 
 // La bande en 3D, une fois la page servie. Jusque-là, et partout où elle ne peut pas tourner, sa photo tient la place.
 const saving = (navigator as any).connection?.saveData;
+addEventListener("pokko:stuck", () => flat(), { once: true });
 const flat = () => { root.classList.add("flat"); document.querySelectorAll("source[data-doze]").forEach((s) => s.remove()); };
 if (reduced || saving) flat();
 else {

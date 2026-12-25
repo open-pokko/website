@@ -72,7 +72,7 @@ export default function Arena({ host }: Props) {
   return (
     <TooltipProvider>
       <style>{CSS}</style>
-      <div className="duel grid">
+      <div className="duel grid" aria-busy={!over}>{/* un lecteur d'écran attend la fin, au lieu de lire chaque mot */}
         {ghosts}
         <div key={turn} className="[grid-area:1/1]">{view(turn, voted, ms, true)}</div>
       </div>

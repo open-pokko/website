@@ -54,7 +54,7 @@ export const connectors = () => [
   { id: "c2", catalog: "calendar-link", name: "Calendar link", account: "Work", agents: ["pip", "tora"], source: "calendar.example.com", expired: false, outdated: false, tools: [act("events", "Read the calendar", "Your events, for the days you ask about.")] },
 ];
 export const hosts = () => ({ hosts: [{ name: "Home server", user: "pokko", host: "192.168.1.20", port: 22, os: { id: "debian", label: "Debian 13" } }], tailscale: { state: "absent", managed: false, machines: [] } });
-export const recipes = () => [{ id: "energy", name: "energy_invoice", description: "Downloads the invoice of a month from the energy account.", steps: ["Open energy.example/login", "Sign in with the saved password", "Open Your invoices", "Download the invoice of the month"] }];
+export const recipes = () => [{ id: "energy", name: "energy_invoice", description: "Downloads the invoice of a month from the energy account.", steps: ["Open energy.example/login", "Sign in, if the session has ended", "Open Your invoices", "Download the invoice of the month"] }];
 
 // ── Les mini-apps : celles du catalogue public, avec les données d'exemple de leurs auteurs ──
 const maker = (app: any) => ({ name: app.author, color: "#71717A" });

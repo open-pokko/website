@@ -55,7 +55,8 @@ main { position: relative; z-index: 1; }
 .edge { position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 1px; pointer-events: none;
   background: radial-gradient(340px circle at var(--x, 50%) var(--y, -60px), rgba(255, 252, 246, .72), rgba(255, 252, 246, .2) 42%, transparent 78%), linear-gradient(rgba(255, 255, 255, .13), rgba(255, 255, 255, .07));
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.lit { --far: #9C9CA6; background: radial-gradient(var(--reach, max(42vw, 440px)) circle at var(--x, 50%) var(--y, 0%), #fff 0, #F4F4F5 26%, color-mix(in srgb, var(--far), #F4F4F5 45%) 60%, var(--far) 100%); background-clip: text; -webkit-background-clip: text; color: transparent; }
+.lit { --far: #9C9CA6; color: #E6E6EB; }
+@supports (color: color-mix(in srgb, red, blue)) { .lit { background: radial-gradient(var(--reach, max(42vw, 440px)) circle at var(--x, 50%) var(--y, 0%), #fff 0, #F4F4F5 26%, color-mix(in srgb, var(--far), #F4F4F5 45%) 60%, var(--far) 100%); background-clip: text; -webkit-background-clip: text; color: transparent; } }
 .lit ::selection, .lit::selection { color: #0B0B0D; }
 @media (forced-colors: active) { .lit { background: none; color: CanvasText; } }
 
@@ -106,6 +107,7 @@ main { position: relative; z-index: 1; }
 /* Apparition au défilement (seulement si le script tourne : sans lui, tout reste visible). */
 .js .reveal:not(.in) { opacity: 0; transform: translateY(26px); }
 .js .reveal { transition: opacity .8s var(--ease), transform .9s var(--ease); }
+@media print { .js .reveal:not(.in) { opacity: 1; transform: none; } }
 
 /* ── Les décors 3D ── */
 [data-stage] { position: relative; }
@@ -140,8 +142,8 @@ main { position: relative; z-index: 1; }
 .act-now .ctas { justify-content: flex-end; }
 .note { margin-top: 20px; font-size: 13.5px; color: var(--muted); }
 .act-now .note { margin-top: 14px; }
-.hint { position: absolute; left: 50%; bottom: 34px; translate: -50%; width: max-content; color: var(--muted); font-size: 14px; opacity: 0; visibility: hidden; transition: opacity .8s, visibility .8s; }
-.hint button { padding: 4px 0; border: 0; background: none; color: var(--text-2); font: inherit; text-decoration: underline; text-decoration-color: var(--border-3); text-underline-offset: 4px; cursor: pointer; transition: color .2s; }
+.hint { position: absolute; left: 50%; bottom: 34px; translate: -50%; width: max-content; color: var(--text-2); font-size: 14px; opacity: 0; visibility: hidden; transition: opacity .8s, visibility .8s; }
+.hint button { padding: 4px 0; border: 0; background: none; color: #D6D6DC; font: inherit; text-decoration: underline; text-decoration-color: var(--border-3); text-underline-offset: 4px; cursor: pointer; transition: color .2s; }
 .hint button:hover { color: var(--text); }
 .awake .hint, .dark .hint { opacity: 1; visibility: visible; }
 .awake:not(.poked, .dark) .hint { transition-delay: 2.4s; }

@@ -71,7 +71,8 @@ export class Stage {
   private view = new Vector3();
   private grabbed: { pok: Pok; from: Vector3 } | null = null;
   private grades: [sharp: number, fine: number][];
-  private pace = { grade: 0, best: 0, climbed: false, calm: 0, n: 0, sum: 0, wait: 30 };
+  private pace = { grade: 0, best: 0, climbed: false, calm: 0, n: 0, sum: 0, wait: 30, stuck: 0 };
+  private drawn = ""; // la taille du canvas, et sa netteté
 
   // Par étapes, en rendant la main entre chacune : la page répond pendant que le plateau se monte.
   static async build(base: string, small: boolean, photo = false) {
@@ -182,14 +183,16 @@ export class Stage {
   }
 
   measure() {
-    if (!this.host) return;
-    const { box } = this.host, w = box.clientWidth, h = box.clientHeight;
+    if (!this.host) return false;
+    const { box } = this.host, w = box.clientWidth, h = box.clientHeight, size = `${w} ${h} ${this.ratio}`, changed = size !== this.drawn;
     this.rect.w = w; this.rect.h = h;
-    this.renderer.setPixelRatio(this.ratio);
-    this.renderer.setSize(w, h, false);
+    if (changed) { this.drawn = size; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); } // efface l'image
     const b = box.getBoundingClientRect();
     for (const f of Object.values(this.host.frames)) { const r = f.getBoundingClientRect(); Object.assign(f, { at: { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, w: r.width, h: r.height } }); }
+    return changed;
   }
+  // La page a changé de taille : on remesure, et si l'image s'est effacée on la redessine tout de suite.
+  resize() { if (this.measure()) { this.frame(0); this.renderer.render(this.world, this.camera); } }
 
   // Cadrer : la boîte de la scène remplit l'élément `frame` de la page, quelle que soit la taille du canvas.
   private frame(dt: number, now = false) {
@@ -385,7 +388,10 @@ export class Stage {
   // La machine peine : on descend d'un cran. Tout est fluide depuis un moment : on en remonte un, sauf s'il a déjà fait ramer.
   private adapt(dt: number) {
     const p = this.pace;
-    if (this.still || dt > 0.2 || p.wait-- > 0) return;
+    if (this.still) return;
+    if (dt > 0.2) { if (++p.stuck === 6) dispatchEvent(new Event("pokko:stuck")); return; } // une image longue, ça arrive ; six de suite, la 3D n'est pas pour cette machine
+    p.stuck = 0;
+    if (p.wait-- > 0) return;
     p.sum += dt;
     if (++p.n < 45) return;
     const mean = p.sum / p.n; p.n = p.sum = 0;

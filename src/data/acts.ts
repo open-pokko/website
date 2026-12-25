@@ -2,9 +2,9 @@
 // `hour` : l'heure de l'horloge et de la lumière (scripts/hours.ts), qui continue après minuit. `side` : où se tient la bande.
 export const ACTS = [
   { act: "talk", hour: 9, time: "09:00", side: "left", card: "talk", height: 291, title: "They talk to each other", text: "They consult, debate and vote. Put up to six in a group chat and let them carry on." },
-  { act: "ask", hour: 12.5, time: "12:30", side: "right", card: "ask", height: 300, title: "They ask first", text: "Sending, buying, signing in or running a command waits for your yes. Passwords never reach the model." },
+  { act: "ask", hour: 12.5, time: "12:30", side: "right", card: "ask", height: 300, title: "They ask first", text: "Before it sends, changes or runs anything on your PC or in your accounts, a Pok waits for your yes." },
   { act: "computer", hour: 15, time: "15:00", side: "left", card: "computer", height: 281, title: "They have their own computer", text: "A desktop on your server with a real browser and a terminal. Watch it live, take over any time." },
-  { act: "remember", hour: 18.75, time: "18:45", side: "right", card: "remember", height: 265, title: "They remember", text: "Notes, reminders and your documents carry across conversations. Answers quote the page." },
+  { act: "remember", hour: 18.75, time: "18:45", side: "right", card: "remember", height: 265, title: "They remember", text: "Notes and reminders carry across conversations. Read, change or erase what they know." },
   { act: "model", hour: 21.5, time: "21:30", side: "left", card: "model", height: 167, title: "They work with any model", text: "Local or hosted, one or several. Line up a second one, and it takes over when the first fails." },
   { act: "night", hour: 27, time: "03:00", side: "right", card: "night", height: 138, title: "They work while you sleep", text: "Missions run on their own schedule, and a notification reaches your phone when it matters." },
 ] as const;
